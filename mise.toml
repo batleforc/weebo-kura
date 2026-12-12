@@ -13,7 +13,7 @@ rtk = "latest"
 uv = "latest"
 "pipx:desloppify[full]" = "latest"
 "pipx:graphifyy" = "latest"
-"github:batleforc/weebo-skillsagent" = "0.18.1"
+"github:batleforc/weebo-skillsagent" = "0.21.0"
 cargo-binstall = "latest"
 # task audit
 cargo-deny = "latest"
