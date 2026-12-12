@@ -1,17 +1,17 @@
 # Graph Report - weebo-kura  (2026-12-12)
 
 ## Corpus Check
-- 514 files · ~487,001 words
+- 515 files · ~490,775 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 27 file(s) not represented in the graph (top: (none) 11, .toml 7, .woff2 3)
 
 ## Summary
-- 8031 nodes · 16725 edges · 415 communities (384 shown, 31 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 778 edges (avg confidence: 0.83)
+- 8059 nodes · 16813 edges · 419 communities (388 shown, 31 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 793 edges (avg confidence: 0.82)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ab81db4b`
+- Built from commit: `ffa0c0d7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -31,7 +31,7 @@
 - vars
 - VaultPath
 - ChunkHash
-- spec.rs
+- src/documents.rs
 - app/mod.rs
 - with
 - tasks
@@ -50,7 +50,7 @@
 - fuzz.yml
 - tasks
 - tasks
-- NotificationsPage.vue
+- withDevice
 - tests/notifications.rs
 - 6. Detailed design
 - tasks
@@ -65,13 +65,13 @@
 - SharedState
 - ConfigPage.vue
 - app/shares.rs
-- App.vue
+- HomePage.vue
 - KuraPlugin
 - 7. Security
 - RFC 0007 — Folders as synced entries
 - tests/pusher.rs
 - src/sync.rs
-- NotificationsPage.vue
+- remote.ts
 - attrs
 - AppState
 - path.rs
@@ -91,7 +91,7 @@
 - Notifier
 - app/events.rs
 - steps
-- auth.ts
+- KuraPlugin
 - src/vault.rs
 - obsidianRegistry
 - ObsidianHost
@@ -101,7 +101,7 @@
 - commands.rs
 - plugin/src/config.ts
 - with
-- HomePage.vue
+- NotificationsPage.vue
 - ui/package.json
 - RFC 0009 — Kura operator
 - tasks
@@ -121,7 +121,7 @@
 - tasks
 - auth/tests.rs
 - Command
-- t
+- modals.ts
 - kura-server/src/main.rs
 - tests/merge.rs
 - env
@@ -129,7 +129,7 @@
 - env
 - sync.sh
 - tests/sync.rs
-- perf.rs
+- binary.rs
 - cli.rs
 - dev:network
 - versions
@@ -140,7 +140,7 @@
 - .fill
 - BrowsePage.vue
 - Divergences
-- vite.config.ts
+- build-checks.ts
 - tests
 - values.yaml
 - tasks
@@ -155,7 +155,7 @@
 - test
 - s3
 - properties
-- changes.rs
+- http_gateway.rs
 - postgres
 - src/pusher.rs
 - pnpm-workspace.yaml
@@ -164,16 +164,16 @@
 - biome.json
 - PrefsMenu.vue
 - metrics.rs
-- VaultDevices.vue
+- FsHost
 - notifier.rs
 - tenants.yaml
 - RFC 0006 — Sync state per device and per vault
 - crypto.rs
 - wasm.d.ts
 - analyze
-- tests/search.rs
+- spec.rs
 - rules
-- push.rs
+- space.rs
 - versions
 - update.ts
 - @playwright/test
@@ -189,16 +189,16 @@
 - kura-cli/src/config.rs
 - Chart.yaml
 - problem
-- limits.rs
-- adapters-inbound/src/webhook.rs
+- super
+- app/sync_state.rs
 - RFC 0005 — Folder-restricted viewers and the web reader
 - ingress
 - resources
 - monitoring
-- HelpPage.vue
+- adapters-inbound/src/webhook.rs
 - tests/chunks.rs
 - image
-- runtime.ts
+- client.ts
 - versions
 - drill.sh
 - run.sh
@@ -210,9 +210,9 @@
 - history.rs
 - wire.rs
 - android.sh
-- 10. Operability
+- .changes
 - reader.sh
-- Api
+- .json
 - bindings
 - overrides
 - test_db
@@ -224,16 +224,16 @@
 - console.sh
 - dev:certs
 - ui
-- DnsLabel
+- body.rs
 - sw.js
 - InstallPlugin.vue
-- GatewayError
-- verdict.rs
+- VaultRemote
+- auth/mod.rs
 - PaneResizer.vue
 - test
 - 6. Detailed design
 - dev:certs:renew
-- .json
+- 6. Detailed design
 - operator.sh
 - KuraTenant other
 - notify.rs
@@ -242,6 +242,7 @@
 - config-view.sh
 - 18. Revision against the tree (2026-11-17)
 - networkPolicy
+- DataKey
 - name
 - 7. Security
 - KuraTenant jdr
@@ -259,18 +260,18 @@
 - deserialize
 - 4. User-facing design
 - 5. Architecture
-- binary.rs
+- 7. Security
 - 2026-11-17T22-55-29Z__ui-src-pages.md
 - files.rs
 - claimMappings
-- scope.rs
+- reader.rs
 - reconcile/status.rs
 - kura-operator/values.yaml
 - 2026-11-18T20-15-32Z__ui-src-pages.md
 - 1. Phase 1 — scaffold, configuration, identity, authorization
 - version:set
 - cli
-- kura-core/src/config.rs
+- problem
 - tasks
 - sbom
 - plugin_zip.rs
@@ -298,10 +299,10 @@
 - properties
 - 15. Decisions and open questions
 - obsidian
-- Api
+- tests/search.rs
 - security
 - source.ts
-- connect_and_watch
+- DnsLabel
 - operator.rs
 - 18. Revision against the tree (2026-11-22)
 - web-console.mdx
@@ -344,15 +345,15 @@
 - problem-types.mdx
 - rate-limits.mdx
 - docs/eslint.config.mjs
-- rfc0002-batched-transfers.md
+- rfc0001-implementation-plan.md
 - 7. Security
-- TestDb
+- perf.rs
 - RFC 0004 — implementation plan
 - 18. Revision against the tree (2026-11-18)
 - 10. Operability
 - docs/index.mdx
 - reason-codes.mdx
-- allowBuilds
+- overrides
 - recipes.ts
 - perf
 - design.mdx
@@ -361,13 +362,13 @@
 - type
 - properties
 - properties
-- RemoteAdapter
-- 4. User-facing design
+- 5. Architecture
+- AppRemote
 - tests/documents.rs
 - tests/shares.rs
 - kura-operator/Chart.yaml
 - properties
-- 4. User-facing design
+- src/vault.rs
 - operator:test
 - labelSelector
 - properties
@@ -384,7 +385,7 @@
 - networkPolicy
 - resources
 - 7. Security
-- 4. User-facing design
+- kura-core/src/config.rs
 - prometheusRule
 - Spec fields
 - certManager
@@ -396,7 +397,7 @@
 - crds
 - references
 - operator.mdx
-- ShareState
+- MERGES
 - image
 - namespacedExample
 - values.schema.json
@@ -407,7 +408,7 @@
 - serviceAccount
 - shutdown
 - watch
-- 10. Operability
+- kura-core/src/webhook.rs
 - api
 - docs
 - operator
@@ -415,65 +416,69 @@
 - securityContext
 - 10. Operability
 - RFC 0005 — implementation plan
-- scalar.rs
+- kura-server/src/lib.rs
 - 10. Operability
 - 5. Architecture
 - 5. Architecture
 - 15. Decisions and open questions
+- Api
+- run_sync
 - 15. Decisions and open questions
-- 5. Architecture
-- 15. Decisions and open questions
+- chunk_stats.rs
+- serve.rs
+- manifest.json
+- 10. Operability
 
 ## God Nodes (most connected - your core abstractions)
-1. `ApiError` - 225 edges
-2. `SharedState` - 165 edges
+1. `ApiError` - 226 edges
+2. `SharedState` - 166 edges
 3. `ChunkHash` - 116 edges
 4. `RemoteError` - 110 edges
-5. `VaultPath` - 88 edges
+5. `VaultPath` - 87 edges
 6. `Env` - 84 edges
 7. `t()` - 69 edges
 8. `withDevice()` - 68 edges
-9. `KuraPlugin` - 61 edges
-10. `HostError` - 61 edges
+9. `HostError` - 61 edges
+10. `KuraPlugin` - 61 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `4.2 Behaviour rules` --references--> `PluginGuard`  [INFERRED]
-  docs/RFC/rfc0010-shared-obsidian-configuration.md → plugin/src/plugins.ts
-- `7.3 Input handling and injection` --references--> `parse()`  [INFERRED]
-  docs/RFC/rfc0004-scoped-token-folders-and-write.md → plugin/src/update.ts
-- `7.3 Input handling and injection` --references--> `parse()`  [INFERRED]
-  docs/RFC/rfc0009-kura-operator.md → plugin/src/update.ts
 - `Divergences` --references--> `Controller`  [INFERRED]
   docs/RFC/rfc0009-implementation-plan.md → plugin/src/controller.ts
 - `Where it differs from the text` --references--> `Controller`  [INFERRED]
   docs/RFC/rfc0009-kura-operator.md → plugin/src/controller.ts
+- `16. Implementation phases` --references--> `PluginGuard`  [INFERRED]
+  docs/RFC/rfc0010-shared-obsidian-configuration.md → plugin/src/plugins.ts
+- `4.2 Behaviour rules` --references--> `PluginGuard`  [INFERRED]
+  docs/RFC/rfc0010-shared-obsidian-configuration.md → plugin/src/plugins.ts
+- `7.3 Input handling and injection` --references--> `parse()`  [INFERRED]
+  docs/RFC/rfc0004-scoped-token-folders-and-write.md → plugin/src/update.ts
 
 ## Import Cycles
 - 1-file cycle: `crates/kura-server/src/app/commits.rs -> crates/kura-server/src/app/commits.rs`
 - 2-file cycle: `crates/kura-core/src/chunk.rs -> crates/kura-core/src/lib.rs -> crates/kura-core/src/chunk.rs`
-- 2-file cycle: `crates/kura-core/src/lib.rs -> crates/kura-core/src/path.rs -> crates/kura-core/src/lib.rs`
 - 2-file cycle: `crates/kura-server/src/app/mod.rs -> crates/kura-server/src/reconcile/snapshot.rs -> crates/kura-server/src/app/mod.rs`
 - 2-file cycle: `crates/kura-server/src/auth/keys.rs -> crates/kura-server/src/auth/mod.rs -> crates/kura-server/src/auth/keys.rs`
 - 2-file cycle: `crates/kura-server/src/auth/mod.rs -> crates/kura-server/src/auth/operator.rs -> crates/kura-server/src/auth/mod.rs`
+- 2-file cycle: `crates/kura-server/src/reconcile/files.rs -> crates/kura-server/src/reconcile/mod.rs -> crates/kura-server/src/reconcile/files.rs`
 - 2-file cycle: `crates/kura-api/src/instance.rs -> crates/kura-api/src/lib.rs -> crates/kura-api/src/instance.rs`
 - 2-file cycle: `crates/kura-api/src/lib.rs -> crates/kura-api/src/names.rs -> crates/kura-api/src/lib.rs`
 - 2-file cycle: `crates/kura-api/src/lib.rs -> crates/kura-api/src/quantity.rs -> crates/kura-api/src/lib.rs`
 - 2-file cycle: `crates/kura-api/src/lib.rs -> crates/kura-api/src/reason.rs -> crates/kura-api/src/lib.rs`
-- 2-file cycle: `crates/kura-server/src/reconcile/files.rs -> crates/kura-server/src/reconcile/mod.rs -> crates/kura-server/src/reconcile/files.rs`
+- 2-file cycle: `crates/kura-core/src/lib.rs -> crates/kura-core/src/path.rs -> crates/kura-core/src/lib.rs`
+- 2-file cycle: `crates/kura-core/src/lib.rs -> crates/kura-core/src/wire.rs -> crates/kura-core/src/lib.rs`
 - 3-file cycle: `crates/kura-core/src/lib.rs -> crates/kura-core/src/wire.rs -> crates/kura-core/src/path.rs -> crates/kura-core/src/lib.rs`
 - 3-file cycle: `crates/kura-core/src/chunk.rs -> crates/kura-core/src/lib.rs -> crates/kura-core/src/wire.rs -> crates/kura-core/src/chunk.rs`
 - 3-file cycle: `crates/kura-api/src/lib.rs -> crates/kura-api/src/spec.rs -> crates/kura-api/src/quantity.rs -> crates/kura-api/src/lib.rs`
 - 3-file cycle: `crates/kura-api/src/lib.rs -> crates/kura-api/src/spec.rs -> crates/kura-api/src/names.rs -> crates/kura-api/src/lib.rs`
 - 3-file cycle: `crates/kura-api/src/lib.rs -> crates/kura-api/src/validate/mod.rs -> crates/kura-api/src/names.rs -> crates/kura-api/src/lib.rs`
 - 3-file cycle: `crates/kura-server/src/auth/keys.rs -> crates/kura-server/src/auth/mod.rs -> crates/kura-server/src/auth/operator.rs -> crates/kura-server/src/auth/keys.rs`
-- 3-file cycle: `crates/kura-server/src/auth/mod.rs -> crates/kura-server/src/auth/operator.rs -> crates/kura-server/src/auth/tests.rs -> crates/kura-server/src/auth/mod.rs`
 - 3-file cycle: `crates/kura-server/src/app/mod.rs -> crates/kura-server/src/reconcile/snapshot.rs -> crates/kura-server/src/reconcile/mod.rs -> crates/kura-server/src/app/mod.rs`
 - 4-file cycle: `crates/kura-api/src/lib.rs -> crates/kura-api/src/parse.rs -> crates/kura-api/src/spec.rs -> crates/kura-api/src/quantity.rs -> crates/kura-api/src/lib.rs`
 
-## Communities (415 total, 31 thin omitted)
+## Communities (419 total, 31 thin omitted)
 
 ### Community 0 - "VaultAccess"
-Cohesion: 0.09
+Cohesion: 0.10
 Nodes (37): TenantRole, Admin, Member, Owner, VaultRole, Editor, Manager, Viewer (+29 more)
 
 ### Community 1 - "reconcile/mod.rs"
@@ -481,24 +486,24 @@ Cohesion: 0.11
 Nodes (25): bytes(), check(), json(), load_previous(), log_applied(), log_rejected(), Outcome, Applied (+17 more)
 
 ### Community 2 - "common/mod.rs"
-Cohesion: 0.11
-Nodes (8): admin_url(), COUNTER, ISSUER, OperatorKey, pkcs1_of(), ROLE_PASSWORD, SA_ISSUER, TestKey
+Cohesion: 0.09
+Nodes (10): admin_url(), COUNTER, ISSUER, OPERATOR, OperatorKey, pkcs1_of(), ROLE_PASSWORD, SA_ISSUER (+2 more)
 
 ### Community 3 - "includes"
 Cohesion: 0.20
 Nodes (10): includes, mise, release, rust, skills, template, flatten, taskfile (+2 more)
 
 ### Community 4 - "ProblemType"
-Cohesion: 0.05
-Nodes (42): admin_status(), AdminStatus, current(), SERVER_VERSION, with_quota_conditions(), Me, me(), tenant_role() (+34 more)
+Cohesion: 0.06
+Nodes (32): Problem, RateLimited, Unavailable, body(), every_type_renders_its_status_and_uri(), Problem, problem_response(), ProblemType (+24 more)
 
 ### Community 5 - "Env"
-Cohesion: 0.08
-Nodes (10): Body<T>, Captured, CONFIG, two_replicas_creating_one_data_key_keep_one(), vault(), admin(), config(), reads_database_and_bucket_credentials_from_kv() (+2 more)
+Cohesion: 0.13
+Nodes (9): Captured, local_master_key_wraps_data_keys(), two_replicas_creating_one_data_key_keep_one(), vault(), admin(), config(), reads_database_and_bucket_credentials_from_kv(), refuses_a_bad_address_and_a_bad_token() (+1 more)
 
 ### Community 6 - "kura-server/src/config.rs"
-Cohesion: 0.07
-Nodes (32): alg_none_cannot_be_configured(), ConfigError, Invalid, Read, CorsConfig, default_plugin_client(), discovery_is_optional_and_https(), documents_default_to_files_and_the_operator_is_named_in_full() (+24 more)
+Cohesion: 0.08
+Nodes (29): alg_none_cannot_be_configured(), CorsConfig, default_plugin_client(), discovery_is_optional_and_https(), documents_default_to_files_and_the_operator_is_named_in_full(), DocumentsConfig, DocumentsSource, Files (+21 more)
 
 ### Community 7 - "RFC 0003 — implementation plan"
 Cohesion: 0.33
@@ -510,31 +515,31 @@ Nodes (6): steps, BASE, env, if, with, fetch-depth
 
 ### Community 9 - "Duration"
 Cohesion: 0.07
-Nodes (14): digits(), Duration, Quantity, QuantityRepr, Bytes, Text, ScalarError, Duration (+6 more)
+Nodes (11): digits(), Duration, Quantity, QuantityRepr, Bytes, Text, ScalarError, Duration (+3 more)
 
 ### Community 10 - "rules"
 Cohesion: 0.07
 Nodes (29): extends, description, given, message, severity, then, overrides, files (+21 more)
 
 ### Community 11 - "app/notifications.rs"
-Cohesion: 0.10
-Nodes (36): DEVICE_HEADER, DeviceCaller, rate_limit(), require_device(), require_session(), authorization_rejects_control_characters(), authorize(), Channel (+28 more)
+Cohesion: 0.14
+Nodes (31): authorization_rejects_control_characters(), authorize(), Channel, check_authorization(), check_events(), check_name(), check_update(), check_url() (+23 more)
 
 ### Community 12 - "vars"
 Cohesion: 0.08
 Nodes (26): cmds, desc, preconditions, cmds, deps, desc, cmds, desc (+18 more)
 
 ### Community 13 - "VaultPath"
-Cohesion: 0.07
-Nodes (17): a_255_byte_name_is_written(), err(), FsHost, Keep, mtime(), never_follows_a_symbolic_link(), p(), STATE_DIR (+9 more)
+Cohesion: 0.08
+Nodes (10): VaultPath, FileMeta, Host, HostError, Files, Mem, MemHost, HostAdapter (+2 more)
 
 ### Community 14 - "ChunkHash"
-Cohesion: 0.10
-Nodes (5): Remote, RemoteError, Problem, Scripted, AppRemote
+Cohesion: 0.07
+Nodes (12): ChunkHash, ChunkUploads, lock(), Prefetch, Prefetch<'_, R>, Remote, RemoteError, Problem (+4 more)
 
-### Community 15 - "spec.rs"
-Cohesion: 0.08
-Nodes (32): ANNOTATIONS, API_VERSION, Binding, ClaimMappings, ConfigCategory, Hotkeys, Plugins, Snippets (+24 more)
+### Community 15 - "src/documents.rs"
+Cohesion: 0.15
+Nodes (18): all_failed(), no_tenant(), a_refused_set_leaves_the_instance_ready(), doc(), every_resource_gets_the_gateways_failure(), Outcome, push(), push_with() (+10 more)
 
 ### Community 16 - "app/mod.rs"
 Cohesion: 0.08
@@ -549,8 +554,8 @@ Cohesion: 0.09
 Nodes (22): cmds, desc, cmds, desc, preconditions, cmds, desc, msg (+14 more)
 
 ### Community 19 - "RFC 0002 — Batched chunk and manifest transfers"
-Cohesion: 0.09
-Nodes (25): 10.1 Observability, 10.2 Failure modes, 10.3 Performance and capacity, 10. Operability, 11. Other concerns, 12. Alternatives considered, 13. Rollout and compatibility, 14. Test plan (+17 more)
+Cohesion: 0.07
+Nodes (32): 10.1 Observability, 10.2 Failure modes, 10.3 Performance and capacity, 10. Operability, 11. Other concerns, 12. Alternatives considered, 13. Rollout and compatibility, 14. Test plan (+24 more)
 
 ### Community 20 - "notifications.mdx"
 Cohesion: 0.13
@@ -577,20 +582,20 @@ Cohesion: 0.09
 Nodes (21): cmds, desc, cmds, desc, cmds, desc, cmds, desc (+13 more)
 
 ### Community 26 - "store/keys.rs"
-Cohesion: 0.19
+Cohesion: 0.18
 Nodes (9): Cache, CACHE_SIZE, CACHE_TTL, DataKeys, LOCAL_PREFIX, Slot, Notifications, Vault (+1 more)
 
 ### Community 27 - "http_gateway.rs"
-Cohesion: 0.12
-Nodes (12): detail(), every_answer_maps_to_a_gateway_error(), HttpGatewayFactory, HttpKuraGateway, Minted, only_http_base_urls_are_taken(), provider(), push() (+4 more)
+Cohesion: 0.08
+Nodes (23): GatewayError, Refused, SourceIsFiles, Unauthorized, Unreachable, GatewayFactory, KuraGateway, FakeGateway (+15 more)
 
 ### Community 28 - "tasks"
 Cohesion: 0.11
 Nodes (17): cmds, desc, cmds, desc, cmds, desc, cmds, desc (+9 more)
 
 ### Community 29 - "session.ts"
-Cohesion: 0.06
-Nodes (46): RFC-6749, RFC-7636, 17. References and sources, discover(), load(), ProviderMetadata, trim(), RFC-0003 (+38 more)
+Cohesion: 0.04
+Nodes (67): RFC-6749, RFC-7636, 17. References and sources, vue, signOut(), discover(), load(), ProviderMetadata (+59 more)
 
 ### Community 30 - "kura-wasm/src/lib.rs"
 Cohesion: 0.11
@@ -608,13 +613,13 @@ Nodes (14): task, cmds, internal, cmds, desc, cmds, desc, tasks (+6 more)
 Cohesion: 0.05
 Nodes (43): cmd, for, var, cmds, desc, cmds, desc, requires (+35 more)
 
-### Community 34 - "NotificationsPage.vue"
+### Community 34 - "withDevice"
 Cohesion: 0.05
-Nodes (71): axios, browserName(), ensureDevice(), Retryable, RFC-0003, withDevice(), detailOf(), KNOWN (+63 more)
+Nodes (73): 18.1 What shipped, withDevice(), detailOf(), KNOWN, messageOf(), problemType(), retryable(), RFC-9457 (+65 more)
 
 ### Community 35 - "tests/notifications.rs"
-Cohesion: 0.13
-Nodes (21): a_manager_sees_their_vaults_only_and_off_means_409(), a_rule_signs_its_deliveries_and_never_shows_its_secrets(), Admin, delivery_result_is_coarse_and_body_unread(), drain(), events_reach_their_rules_with_ids_only_and_retries_back_off(), Got, no_webhook_reaches_an_address_the_operator_did_not_allow() (+13 more)
+Cohesion: 0.10
+Nodes (25): capture_logs(), env_custom(), every_push_is_an_audit_line(), rule_changes_are_audited(), a_manager_sees_their_vaults_only_and_off_means_409(), a_rule_signs_its_deliveries_and_never_shows_its_secrets(), Admin, delivery_result_is_coarse_and_body_unread() (+17 more)
 
 ### Community 36 - "6. Detailed design"
 Cohesion: 0.15
@@ -625,12 +630,12 @@ Cohesion: 0.15
 Nodes (12): task, cmds, desc, cmds, desc, cmds, desc, tasks (+4 more)
 
 ### Community 38 - "ApiError"
-Cohesion: 0.07
-Nodes (58): ChunkHash, Body, Raw, batch_blobs(), batch_chunks(), BATCH_FETCHES, batch_hashes(), BATCHES_IN_FLIGHT (+50 more)
+Cohesion: 0.10
+Nodes (46): Body, Raw, batch_blobs(), batch_chunks(), BATCH_FETCHES, batch_hashes(), BATCHES_IN_FLIGHT, BlobBatchRequest (+38 more)
 
 ### Community 39 - "RFC 0001 — weebo-kura: self-hosted sync backend for Obsidian vaults"
-Cohesion: 0.10
-Nodes (20): 11. Other concerns, 12. Alternatives considered, 13. Rollout and compatibility, 14. Test plan, 15. Decisions and open questions, 16. Implementation phases, 1. Summary, 2. Motivation (+12 more)
+Cohesion: 0.13
+Nodes (15): 11. Other concerns, 12. Alternatives considered, 13. Rollout and compatibility, 14. Test plan, 15. Decisions and open questions, 16. Implementation phases, 1. Summary, 2. Motivation (+7 more)
 
 ### Community 40 - "tasks"
 Cohesion: 0.17
@@ -638,7 +643,7 @@ Nodes (11): cmds, desc, cmds, desc, cmds, desc, tasks, install (+3 more)
 
 ### Community 41 - "app/search.rs"
 Cohesion: 0.14
-Nodes (18): BATCH, cut(), index_one(), indexable(), markdown_only_cut_on_a_character(), MAX_INDEXED, MAX_QUERY, MAX_READ (+10 more)
+Nodes (19): BATCH, cut(), index_one(), indexable(), markdown_only_cut_on_a_character(), MAX_INDEXED, MAX_QUERY, MAX_READ (+11 more)
 
 ### Community 42 - "RFC 0004 — Scoped tokens: several folders, and write access"
 Cohesion: 0.15
@@ -650,7 +655,7 @@ Nodes (22): BASE_URL, BLOB, SIZE, TOKEN, VAULT, CLIENT, headers(), pullAll() (+1
 
 ### Community 44 - "ref_vitest"
 Cohesion: 0.08
-Nodes (25): HomePage(), pinia, vue-router, @vue/test-utils, forgetDiscovery(), setConfig(), i18n, localeOf() (+17 more)
+Nodes (26): HomePage(), axios, pinia, vue-router, @vue/test-utils, forgetDiscovery(), setConfig(), i18n (+18 more)
 
 ### Community 45 - "openapi_contract.rs"
 Cohesion: 0.29
@@ -665,40 +670,44 @@ Cohesion: 0.04
 Nodes (58): 6.4 Console, anyHiddenSettings, applies, canInstall, canRetry, changing, edited, entries (+50 more)
 
 ### Community 48 - "app/shares.rs"
-Cohesion: 0.09
-Nodes (39): a_manifest_names_the_routes_plugin(), delete_share(), get_shares(), install_plugin(), Installed, InstalledFile, InstallPlugin, InstallQuery (+31 more)
+Cohesion: 0.15
+Nodes (21): a_manifest_names_the_routes_plugin(), delete_share(), get_shares(), install_plugin(), Installed, InstalledFile, InstallPlugin, InstallQuery (+13 more)
 
-### Community 49 - "App.vue"
-Cohesion: 0.04
-Nodes (51): 14. Test plan, 16. Implementation phases, 6.1 `kura-core`, 6.2 Server, 6.3 Console, 6. Detailed design, 6.P Proof against a real client, checkUpdate() (+43 more)
+### Community 49 - "HomePage.vue"
+Cohesion: 0.03
+Nodes (78): 14. Test plan, 16. Implementation phases, 6.1 `kura-core`, 6.2 Server, 6.3 Console, 6. Detailed design, 6.P Proof against a real client, ConsoleConfig (+70 more)
 
 ### Community 50 - "KuraPlugin"
-Cohesion: 0.08
-Nodes (36): Controller, ControllerOptions, QUIET_MS, setLanguage(), entryOf(), RFC-0005, DEFAULTS, get() (+28 more)
+Cohesion: 0.07
+Nodes (42): 17. References and sources, 2. Motivation, Controller, ControllerOptions, QUIET_MS, en, fr, roleName() (+34 more)
 
 ### Community 51 - "7. Security"
 Cohesion: 0.29
 Nodes (7): 7.1 Threat model, 7.2 Authentication and authorisation, 7.3 Input handling and injection, 7.4 Secrets and cryptography, 7.5 Abuse and resource exhaustion, 7.6 Existing defences that still hold, 7. Security
 
 ### Community 52 - "RFC 0007 — Folders as synced entries"
-Cohesion: 0.07
-Nodes (29): 10. Operability, 11. Other concerns, 12. Alternatives considered, 13. Rollout and compatibility, 14. Test plan, 15. Decisions and open questions, 16. Implementation phases, 1. Summary (+21 more)
+Cohesion: 0.09
+Nodes (22): 10. Operability, 11. Other concerns, 12. Alternatives considered, 13. Rollout and compatibility, 14. Test plan, 15. Decisions and open questions, 16. Implementation phases, 1. Summary (+14 more)
 
 ### Community 53 - "tests/pusher.rs"
-Cohesion: 0.08
+Cohesion: 0.07
 Nodes (16): FIELD_MANAGER, METRIC_PREFIX, DEFAULT_LEASE_NAME, main(), NAMESPACE_ENV, operator(), run(), SERVICE_ACCOUNT_ENV (+8 more)
 
 ### Community 54 - "src/sync.rs"
-Cohesion: 0.10
-Nodes (47): a_refused_push_counts_what_it_kept(), Applied, Deferred, Done, apply(), apply_folder(), BATCH, clear_path() (+39 more)
+Cohesion: 0.09
+Nodes (52): a_refused_push_counts_what_it_kept(), Applied, Deferred, Done, apply(), apply_folder(), BATCH, blob_of() (+44 more)
 
-### Community 55 - "NotificationsPage.vue"
-Cohesion: 0.05
-Nodes (40): admin, askRotate(), authorization, cancelRotate(), closeForm(), closeSecret(), confirmBox, copied (+32 more)
+### Community 55 - "remote.ts"
+Cohesion: 0.07
+Nodes (25): 7.1 Threat model, secretId(), Sleep, http(), sleep(), Api, ApiOptions, base64() (+17 more)
 
 ### Community 56 - "attrs"
 Cohesion: 0.04
 Nodes (45): access_code_validity, access_token_validity, authentication, authorization_flow, certificate_data, client_id, client_type, default (+37 more)
+
+### Community 57 - "AppState"
+Cohesion: 0.11
+Nodes (5): AppState, HttpSettings, ConfigError, Invalid, Read
 
 ### Community 58 - "path.rs"
 Cohesion: 0.07
@@ -709,32 +718,32 @@ Cohesion: 0.28
 Nodes (13): kura-api, kura-cli, kura-core, kura-crdgen, kura-fuzz, kura-operator, kura-operator-adapters-inbound, kura-operator-adapters-outbound (+5 more)
 
 ### Community 64 - "Fail"
-Cohesion: 0.32
-Nodes (21): access_token(), attach(), config(), config_cmd(), Ctx, device_login(), devices(), entry_of() (+13 more)
+Cohesion: 0.28
+Nodes (23): server_version(), access_token(), attach(), config(), config_cmd(), Ctx, device_login(), devices() (+15 more)
 
 ### Community 65 - "problem"
-Cohesion: 0.12
-Nodes (31): problem(), vault_id(), a_web_device_never_gets_the_configuration_space(), bindings_need_manager(), idle_web_devices_are_purged(), me_shows_only_own_tenants(), the_console_is_served_with_its_headers(), web() (+23 more)
+Cohesion: 0.10
+Nodes (36): CONFIG, problem(), vault_id(), a_web_device_never_gets_the_configuration_space(), bindings_need_manager(), idle_web_devices_are_purged(), me_shows_only_own_tenants(), the_console_is_served_with_its_headers() (+28 more)
 
 ### Community 67 - "ui.rs"
 Cohesion: 0.14
-Nodes (12): check_dir(), config(), ConsoleConfig, frame_hash(), headers(), origin(), PluginClient, the_bridge_hash_is_read_strictly() (+4 more)
+Nodes (11): check_dir(), config(), ConsoleConfig, frame_hash(), headers(), origin(), PluginClient, the_bridge_hash_is_read_strictly() (+3 more)
 
 ### Community 69 - "package.json"
 Cohesion: 0.08
-Nodes (29): RFC-0001, description, devDependencies, esbuild@0.28.2, eslint@10.14.0, @eslint/js@10.0.1, obsidian@1.14.4, @types/node@26.6.6 (+21 more)
+Nodes (30): RFC-0001, description, devDependencies, esbuild@0.28.2, eslint@10.14.0, @eslint/js@10.0.1, obsidian@1.14.4, @types/node@26.6.6 (+22 more)
 
 ### Community 70 - "tasks"
 Cohesion: 0.06
 Nodes (32): cmds, desc, dir, cmds, deps, desc, dir, cmds (+24 more)
 
 ### Community 71 - "chunk.rs"
-Cohesion: 0.10
-Nodes (26): diff(), BATCH_BYTES, BATCH_RECORDS, batches(), files(), KIB, main(), pct() (+18 more)
+Cohesion: 0.16
+Nodes (15): an_edit_in_the_middle_keeps_most_chunks(), blob_hashes_bind_size_and_order(), ChunkError, Hash, Params, ChunkParams, chunks(), ChunkSpan (+7 more)
 
 ### Community 72 - "MemAdapter"
-Cohesion: 0.07
-Nodes (16): Shares, installed(), ops(), device(), run(), Entry, FakeServer, json() (+8 more)
+Cohesion: 0.03
+Nodes (25): loadCore(), RFC-0010, Adapter, ALL, core, device(), installed(), ops() (+17 more)
 
 ### Community 73 - "Notifier"
 Cohesion: 0.09
@@ -748,49 +757,49 @@ Nodes (21): ACCESS_REVOKED, create_ticket(), DEVICE_REVOKED, events(), EventsQue
 Cohesion: 0.06
 Nodes (36): permissions, runs-on, steps, concurrency, cancel-in-progress, group, environment, needs (+28 more)
 
-### Community 76 - "auth.ts"
-Cohesion: 0.12
-Nodes (29): RFC-8628, AuthError, AuthFailure, call(), discover(), Discovery, fnv(), Http (+21 more)
+### Community 76 - "KuraPlugin"
+Cohesion: 0.10
+Nodes (10): ago(), t(), consoleUrl(), because(), KuraPlugin, onNote(), registry(), tick() (+2 more)
 
 ### Community 77 - "src/vault.rs"
-Cohesion: 0.10
-Nodes (20): BucketSecret, client_err(), DatabaseSecret, decode_b64(), default_region(), kv2_paths_split_into_mount_and_secret(), refresh_credentials(), rotate_bucket() (+12 more)
+Cohesion: 0.18
+Nodes (8): decode_b64(), refresh_credentials(), rotate_database(), Vault, VaultError, Address, Path, ServiceAccount
 
 ### Community 78 - "obsidianRegistry"
 Cohesion: 0.27
 Nodes (9): obsidianRegistry(), actual(), idsOf(), isOn(), listed(), lower(), onDisk(), same() (+1 more)
 
 ### Community 79 - "ObsidianHost"
-Cohesion: 0.12
-Nodes (11): Progress, 2. Motivation, 6.1 `kura-core`, 6.2 Server, 6.3 Clients, 6. Detailed design, 6.P Proof against a real client, ObsidianHost (+3 more)
+Cohesion: 0.11
+Nodes (12): Progress, 17. References and sources, 2. Motivation, HostOptions, ObsidianHost, rel(), walk(), parent() (+4 more)
 
 ### Community 80 - "api.rs"
 Cohesion: 0.08
-Nodes (40): a_405_is_an_older_server_and_a_404_is_not(), ATTEMPTS, body(), busy_answers_are_retried_after_their_delay(), check(), Chunking, CLIENT, DeviceCode (+32 more)
+Nodes (39): a_405_is_an_older_server_and_a_404_is_not(), ATTEMPTS, body(), busy_answers_are_retried_after_their_delay(), check(), Chunking, CLIENT, content_is_given_more_time_than_the_other_calls() (+31 more)
 
 ### Community 81 - "vaults.rs"
-Cohesion: 0.14
-Nodes (26): BindingRow, BindingView, ChunkingView, create_vault(), CreateVault, delete_binding(), delete_vault(), folder_pattern() (+18 more)
+Cohesion: 0.10
+Nodes (31): DEVICE_HEADER, DeviceCaller, rate_limit(), require_device(), require_session(), BindingRow, BindingView, ChunkingView (+23 more)
 
 ### Community 82 - "kura-api/src/lib.rs"
 Cohesion: 0.13
 Nodes (27): TenantSlug, ConfigError, parse_document(), pushed_name(), Resource, Tenant, Vault, Source (+19 more)
 
 ### Community 83 - "commands.rs"
-Cohesion: 0.09
-Nodes (23): a_host_name_is_a_valid_device_name(), BACKOFF_MAX, BACKOFF_MIN, backoff_stays_between_one_and_sixty_seconds(), bytes_for_people(), code_of(), confirm(), DAY_MS (+15 more)
+Cohesion: 0.08
+Nodes (27): a_host_name_is_a_valid_device_name(), BACKOFF_MAX, BACKOFF_MIN, backoff_stays_between_one_and_sixty_seconds(), connect_and_watch(), DAY_MS, Diff, fingerprint() (+19 more)
 
 ### Community 84 - "plugin/src/config.ts"
-Cohesion: 0.04
-Nodes (41): 16. Implementation phases, ConfigRun, Pass, syncConfig(), never(), pass(), keep(), RFC-0010 (+33 more)
+Cohesion: 0.07
+Nodes (35): 17. References and sources, 6.1 `kura-api`, 6.2 `kura-server`, 6.3 `kura-core`, the plugin and the CLI, 6.5 Client versions and update, 6. Detailed design, 6.P Proof against a real client, ConfigRun (+27 more)
 
 ### Community 85 - "with"
 Cohesion: 0.07
 Nodes (27): with, cache-from, cache-to, context, file, format, image, key (+19 more)
 
-### Community 86 - "HomePage.vue"
-Cohesion: 0.08
-Nodes (26): anything(), Targets, targets(), RFC-0003, canRetry, devices, error, expiring (+18 more)
+### Community 86 - "NotificationsPage.vue"
+Cohesion: 0.05
+Nodes (41): admin, askRotate(), authorization, cancelRotate(), closeForm(), closeSecret(), confirmBox, copied (+33 more)
 
 ### Community 87 - "ui/package.json"
 Cohesion: 0.08
@@ -814,38 +823,38 @@ Nodes (33): mount, role, listen, api, metrics, notifications, enabled, webhook (
 
 ### Community 92 - "ApiError"
 Cohesion: 0.09
-Nodes (71): CommitRequest, CommitResponse, OpResult, RestoreRequest, RevisionsResponse, accepted(), apply(), apply_config() (+63 more)
+Nodes (69): CommitRequest, CommitResponse, OpResult, RestoreRequest, accepted(), apply(), apply_config(), apply_delete() (+61 more)
 
 ### Community 93 - "tests/tokens.rs"
 Cohesion: 0.16
-Nodes (28): blob_hash(), a_token_is_revoked_with_the_binding_that_allowed_it(), a_token_never_restores(), a_token_reads_only_its_vault(), authors_are_names_never_subjects(), batch_respects_token_prefix(), four_ways_out_and_a_read_only_folder(), INSIDE (+20 more)
+Nodes (27): a_token_is_revoked_with_the_binding_that_allowed_it(), a_token_never_restores(), a_token_reads_only_its_vault(), authors_are_names_never_subjects(), batch_respects_token_prefix(), four_ways_out_and_a_read_only_folder(), INSIDE, issuing_is_closed_by_default() (+19 more)
 
 ### Community 94 - "compilerOptions"
 Cohesion: 0.12
 Nodes (16): compilerOptions, exactOptionalPropertyTypes, isolatedModules, lib, module, moduleResolution, noEmit, noFallthroughCasesInSwitch (+8 more)
 
 ### Community 95 - "engine.rs"
-Cohesion: 0.24
-Nodes (28): a_batched_pull_makes_no_single_reads_and_drops_forged_records(), a_change_of_case_lands_on_a_case_insensitive_disk(), a_conflict_on_an_open_note_fails_that_file_only(), a_copied_folder_starts_fresh(), a_known_file_grown_past_the_limit_is_not_deleted(), a_merged_push_writes_the_merged_head(), a_move_killed_before_the_old_file_went_trashes_it_on_restart(), a_path_held_by_another_known_entry_is_handed_over() (+20 more)
+Cohesion: 0.20
+Nodes (34): a_batched_pull_makes_no_single_reads_and_drops_forged_records(), a_change_of_case_lands_on_a_case_insensitive_disk(), a_conflict_on_an_open_note_fails_that_file_only(), a_copied_folder_starts_fresh(), a_file_gone_during_the_upload_stops_no_other(), a_file_the_server_finds_too_large_never_stops_the_pull(), a_first_sync_saves_per_window_and_survives_a_kill_anywhere(), a_known_file_grown_past_the_limit_is_not_deleted() (+26 more)
 
 ### Community 96 - "tests/events.rs"
-Cohesion: 0.23
+Cohesion: 0.25
 Nodes (14): a_commit_reaches_the_socket(), a_notification_crosses_replicas(), a_socket_closes_when_its_caller_loses_the_vault(), a_ticket_flood_is_limited_per_address(), expired_ticket_is_refused(), next(), notice_has_no_path(), replica() (+6 more)
 
 ### Community 97 - "auth/keys.rs"
 Cohesion: 0.12
-Nodes (13): Cache, decode_set(), Discovery, Keys, KeySource, Fixed, Http, MAX_AGE (+5 more)
+Nodes (12): Cache, decode_set(), Discovery, Keys, KeySource, Fixed, Http, MAX_AGE (+4 more)
 
 ### Community 98 - "RFC 0003 — Web console (front and back office) and notifications"
-Cohesion: 0.13
-Nodes (15): 11. Other concerns, 12. Alternatives considered, 13. Rollout and compatibility, 14. Test plan, 15. Decisions and open questions, 16. Implementation phases, 1. Summary, 2. Motivation (+7 more)
+Cohesion: 0.12
+Nodes (16): 11. Other concerns, 12. Alternatives considered, 13. Rollout and compatibility, 14. Test plan, 15. Decisions and open questions, 16. Implementation phases, 17. References and sources, 1. Summary (+8 more)
 
 ### Community 99 - "task"
 Cohesion: 0.15
 Nodes (16): cmd, for, task, cmds, cmds, desc, cmds, desc (+8 more)
 
 ### Community 100 - "tests/config.rs"
-Cohesion: 0.25
+Cohesion: 0.28
 Nodes (17): a_note_sharing_bytes_with_hidden_configuration_stays_readable(), a_web_device_lists_and_reads_only_what_holds_no_secret(), config_namespace_hidden_from_other_member(), configuration_swap_in_one_commit(), configuration_writes_last_wins_without_conflict_files(), console_writes_nothing(), content_of_viewable_only(), D (+9 more)
 
 ### Community 101 - "app/tests.rs"
@@ -853,7 +862,7 @@ Cohesion: 0.24
 Nodes (9): a_client_below_its_minimum_is_told_to_upgrade(), call(), get(), healthz_always_answers_and_readyz_follows_the_config(), lazy_pool(), requires_a_token_and_the_platform_admin_claim(), scalar_is_served_with_its_own_csp(), state() (+1 more)
 
 ### Community 102 - "Wrapper"
-Cohesion: 0.21
+Cohesion: 0.24
 Nodes (5): the_console_client_is_an_audience(), webhook_ranges_never_cover_everything(), Wrapper, Local, Transit
 
 ### Community 103 - "tasks"
@@ -865,12 +874,12 @@ Cohesion: 0.22
 Nodes (18): a_retired_key_stops_verifying_after_max_age(), a_slow_fetch_does_not_hold_other_callers(), accepts_a_valid_access_token(), access_claims(), ISSUER, keys_and_userinfo_come_through_oidc_discovery(), missing_role_claims_come_from_userinfo_and_are_cached(), oidc() (+10 more)
 
 ### Community 105 - "Command"
-Cohesion: 0.08
-Nodes (24): ConfigAction, Share, DeviceAction, Revoke, PluginAction, Install, VaultAction, Plugin (+16 more)
+Cohesion: 0.07
+Nodes (28): ConfigAction, Share, DeviceAction, Revoke, PluginAction, Install, ShareState, Default (+20 more)
 
-### Community 106 - "t"
-Cohesion: 0.04
-Nodes (34): DeviceCode, ago(), en, fr, roleName(), t(), consoleUrl(), because() (+26 more)
+### Community 106 - "modals.ts"
+Cohesion: 0.06
+Nodes (19): DeviceCode, Ask, Button, Choose, CodeModal, ConfirmModal, PluginModal, ProblemsModal (+11 more)
 
 ### Community 107 - "kura-server/src/main.rs"
 Cohesion: 0.16
@@ -897,16 +906,16 @@ Cohesion: 0.14
 Nodes (20): c(), approve.sh script, step(), c(), token.sh script, as(), cleanup(), login() (+12 more)
 
 ### Community 113 - "tests/sync.rs"
-Cohesion: 0.26
+Cohesion: 0.24
 Nodes (20): a_crowded_name_still_gets_a_unique_one(), a_path_freed_and_taken_in_one_commit(), a_pull_during_commits_never_passes_an_unseen_change(), blob(), changes_page_by_seq_and_refuse_a_lost_history(), commit_with_foreign_entry_id_is_refused(), concurrent_commits_never_skip_a_seq(), diverging_edits_become_a_conflict_file() (+12 more)
 
-### Community 114 - "perf.rs"
-Cohesion: 0.10
-Nodes (8): apply(), kura_operator_fits_a_small_cluster(), ready(), vault(), VAULTS, webhook_refuses_unlisted_namespace(), claims(), the_token_names_the_operator_and_the_instances_audience()
+### Community 114 - "binary.rs"
+Cohesion: 0.13
+Nodes (8): apply(), binary(), create(), eventually(), free_port(), POLL, the_binary_pushes_over_tls_and_its_webhook_guards_the_apiserver(), TIMEOUT
 
 ### Community 115 - "cli.rs"
-Cohesion: 0.19
-Nodes (27): a_long_absence_resyncs_and_history_restores(), a_manager_installs_a_plugin_zip_on_the_vault(), a_rewound_server_gets_everything_back(), a_scoped_token_syncs_its_folders_and_refuses_the_rest(), a_write_token_refuses_what_leaves_its_folder(), an_expired_access_token_is_renewed_mid_run(), apply_docs(), code() (+19 more)
+Cohesion: 0.22
+Nodes (25): a_long_absence_resyncs_and_history_restores(), a_manager_installs_a_plugin_zip_on_the_vault(), a_rewound_server_gets_everything_back(), a_scoped_token_syncs_its_folders_and_refuses_the_rest(), a_write_token_refuses_what_leaves_its_folder(), an_expired_access_token_is_renewed_mid_run(), apply_docs(), code() (+17 more)
 
 ### Community 116 - "dev:network"
 Cohesion: 0.40
@@ -932,20 +941,16 @@ Nodes (22): compilerOptions, allowImportingTsExtensions, forceConsistentCasingIn
 Cohesion: 0.27
 Nodes (18): steps, steps, steps, GH_TOKEN, REPO, TAG, VERSION, steps (+10 more)
 
-### Community 122 - ".fill"
-Cohesion: 0.10
-Nodes (8): ChunkUploads, download(), lock(), Manifest, Prefetch, Prefetch<'a, R>, Prefetch<'_, R>, upload_manifests()
-
 ### Community 123 - "BrowsePage.vue"
 Cohesion: 0.03
-Nodes (71): asking, byName, canRetry, closeHistory(), copied, crumbs, cut, doc (+63 more)
+Nodes (73): asking, byName, canRetry, closeHistory(), copied, crumbs, cut, doc (+65 more)
 
 ### Community 124 - "Divergences"
 Cohesion: 0.13
 Nodes (15): §8 additions (phase 2), §8 additions (phase 3), §8 additions (phase 5), §8 as built (phase 1), Divergences, Phase 1 eco-design review (2026-11-14), Phase 1 security review (2026-11-14), Phase 2 security review (2026-11-14) (+7 more)
 
-### Community 125 - "vite.config.ts"
-Cohesion: 0.29
+### Community 125 - "build-checks.ts"
+Cohesion: 0.33
 Nodes (5): BUDGET_BYTES, buildChecks(), gzippedBytes(), inlineScripts(), RFC-0003
 
 ### Community 126 - "tests"
@@ -973,16 +978,16 @@ Cohesion: 0.22
 Nodes (8): name, on, pull_request, push, workflow_dispatch, permissions, contents, branches
 
 ### Community 132 - "RFC 0010 — Obsidian configuration across profiles, plugins on a vault, and client updates"
-Cohesion: 0.04
-Nodes (53): 16. Implementation phases, 18.1 What shipped, 18.2 Divergences from the text, 18.3 What the proof observed, 18.4 Threats against the tests, 18. Revision against the tree (2026-11-18), 10.1 Observability, 10.2 Failure modes (+45 more)
+Cohesion: 0.07
+Nodes (26): 11. Other concerns, 12. Alternatives considered, 13. Rollout and compatibility, 14. Test plan, 15. Decisions and open questions, 16. Implementation phases, 1. Summary, 2. Motivation (+18 more)
 
 ### Community 133 - "app/tokens.rs"
-Cohesion: 0.09
-Nodes (26): ScopeMode, Read, Write, ScopeRule, check_cidrs(), check_folder(), check_name(), check_prefix() (+18 more)
+Cohesion: 0.06
+Nodes (42): a_scope_reads_and_writes_under_its_folders_only(), check_folder(), check_rules(), empty_scope_sees_nothing(), fold(), like_patterns_escape_wildcards(), MAX_SCOPES, PathScope (+34 more)
 
 ### Community 134 - "reconcile.rs"
-Cohesion: 0.21
-Nodes (16): no_key_verifier(), a_config_change_is_seen_before_the_poll(), a_failed_tick_is_retried_as_a_local_change(), apply(), count_state(), DIRS, invalid_document_keeps_last_config(), orphan_disables_and_delete_schedules() (+8 more)
+Cohesion: 0.20
+Nodes (17): no_key_verifier(), a_config_change_is_seen_before_the_poll(), a_failed_tick_is_retried_as_a_local_change(), apply(), count_state(), DIRS, files(), invalid_document_keeps_last_config() (+9 more)
 
 ### Community 135 - "steps"
 Cohesion: 0.07
@@ -1004,9 +1009,9 @@ Nodes (12): BAO_DEV_ROOT_TOKEN_ID, RUSTFS_ACCESS_KEY, RUSTFS_SECRET_KEY, env, im
 Cohesion: 0.05
 Nodes (37): type, type, type, type, description, enum, type, type (+29 more)
 
-### Community 140 - "changes.rs"
-Cohesion: 0.17
-Nodes (10): ChangesQuery, EntriesQuery, get_changes(), get_entries(), Head, open(), PAGE, query() (+2 more)
+### Community 140 - "http_gateway.rs"
+Cohesion: 0.09
+Nodes (14): detail(), every_answer_maps_to_a_gateway_error(), HttpGatewayFactory, HttpKuraGateway, Minted, only_http_base_urls_are_taken(), provider(), push() (+6 more)
 
 ### Community 141 - "postgres"
 Cohesion: 0.33
@@ -1017,12 +1022,12 @@ Cohesion: 0.10
 Nodes (9): DEBOUNCE, HasStatus, items(), has_status!, metrics(), Pusher, RESYNC, RETRY (+1 more)
 
 ### Community 143 - "pnpm-workspace.yaml"
-Cohesion: 0.29
-Nodes (6): allowBuilds, esbuild, auditConfig, ignoreGhsas, overrides, minimatch
+Cohesion: 0.25
+Nodes (7): allowBuilds, esbuild, auditConfig, ignoreGhsas, overrides, cross-spawn, minimatch
 
 ### Community 144 - "KeysPage.vue"
 Cohesion: 0.02
-Nodes (93): RFC-3339, 11. Other concerns, vue, vue-i18n, signOut(), leave(), emit, { t } (+85 more)
+Nodes (108): RFC-3339, 11. Other concerns, vue-i18n, emit, { t }, { t }, box, cancel() (+100 more)
 
 ### Community 145 - "deploy.yaml"
 Cohesion: 0.17
@@ -1037,12 +1042,12 @@ Cohesion: 0.07
 Nodes (41): 5.1 The pull window, 5.2 One visibility query per batch, 5. Architecture, installAuth(), announced, close(), id, localeNote (+33 more)
 
 ### Community 148 - "metrics.rs"
-Cohesion: 0.14
-Nodes (22): Background, background(), serve(), batches(), commits(), http(), index(), lifecycle() (+14 more)
+Cohesion: 0.18
+Nodes (19): batches(), commits(), http(), index(), lifecycle(), maintenance(), Metrics, metrics_are_exported_with_the_kura_prefix() (+11 more)
 
-### Community 149 - "VaultDevices.vue"
-Cohesion: 0.08
-Nodes (26): allRevoked, error, loading, marks, person(), props, query, revokedCount (+18 more)
+### Community 149 - "FsHost"
+Cohesion: 0.12
+Nodes (11): a_255_byte_name_is_written(), err(), FsHost, Keep, mtime(), never_follows_a_symbolic_link(), p(), STATE_DIR (+3 more)
 
 ### Community 150 - "notifier.rs"
 Cohesion: 0.07
@@ -1053,36 +1058,36 @@ Cohesion: 0.25
 Nodes (7): KuraTenant dev, KuraVault notes, apiVersion, kind, metadata, apiVersion, kind
 
 ### Community 152 - "RFC 0006 — Sync state per device and per vault"
-Cohesion: 0.17
-Nodes (11): 12. Alternatives considered, 13. Rollout and compatibility, 14. Test plan, 17. References and sources, 1. Summary, 2. Motivation, 3. Goals / non-goals, 8. Supply chain (+3 more)
+Cohesion: 0.08
+Nodes (25): 10.1 Observability, 10.2 Failure modes, 10.3 Performance and capacity, 10. Operability, 12. Alternatives considered, 13. Rollout and compatibility, 14. Test plan, 15. Decisions and open questions (+17 more)
 
 ### Community 153 - "crypto.rs"
 Cohesion: 0.11
-Nodes (22): a_chunk_opens_only_at_its_own_address_vault_and_key(), aad(), CODEC_NONE, CryptoError, Corrupt, KeyLength, Malformed, Random (+14 more)
+Nodes (18): a_chunk_opens_only_at_its_own_address_vault_and_key(), aad(), CODEC_NONE, CryptoError, Corrupt, KeyLength, Malformed, Random (+10 more)
 
 ### Community 155 - "analyze"
 Cohesion: 0.08
 Nodes (26): if, permissions, runs-on, steps, strategy, jobs, analyze, language (+18 more)
 
-### Community 156 - "tests/search.rs"
-Cohesion: 0.25
-Nodes (7): Round, a_failing_index_job_is_kept_after_five_attempts(), a_scoped_token_searches_under_its_prefix(), S, search_is_opt_in_indexes_markdown_and_follows_edits(), setup(), the_queries_fold_accents_and_stems()
+### Community 156 - "spec.rs"
+Cohesion: 0.11
+Nodes (26): ANNOTATIONS, API_VERSION, Binding, Chunking, .DEFAULT, .MAX_CHUNK, ClaimMappings, ConfigCategory (+18 more)
 
 ### Community 157 - "rules"
 Cohesion: 0.18
 Nodes (10): summary, groups, name, rules, severity, alert, annotations, expr (+2 more)
 
-### Community 158 - "push.rs"
-Cohesion: 0.16
-Nodes (13): all_failed(), no_tenant(), GatewayFactory, KuraGateway, a_refused_set_leaves_the_instance_ready(), doc(), every_resource_gets_the_gateways_failure(), Outcome (+5 more)
+### Community 158 - "space.rs"
+Cohesion: 0.17
+Nodes (19): a_choice_overrides_the_default(), categories(), choices(), each_path_has_one_home(), effective(), Homes, homes(), manages() (+11 more)
 
 ### Community 159 - "versions"
 Cohesion: 0.06
 Nodes (30): jsonPath, name, type, apiVersion, kind, metadata, name, kind (+22 more)
 
 ### Community 160 - "update.ts"
-Cohesion: 0.12
-Nodes (30): 17. References and sources, Phase 1 — the server's route, Settings, buffer(), compareVersions(), Drift, drift(), fetchUpdate() (+22 more)
+Cohesion: 0.13
+Nodes (28): Phase 1 — the server's route, Settings, buffer(), compareVersions(), Drift, drift(), fetchUpdate(), FileName (+20 more)
 
 ### Community 161 - "@playwright/test"
 Cohesion: 0.22
@@ -1097,8 +1102,8 @@ Cohesion: 0.18
 Nodes (10): summary, groups, name, rules, severity, alert, annotations, expr (+2 more)
 
 ### Community 164 - "net.rs"
-Cohesion: 0.12
-Nodes (19): a_target_is_https_without_credentials(), ip(), MAX_URL, private_and_special_addresses_are_refused(), refused_by_default(), Target, TargetError, AddressRefused (+11 more)
+Cohesion: 0.18
+Nodes (14): AddressRefused, client_addr(), client_addr_strict(), forwarding_headers_count_only_from_trusted_proxies(), GuardedResolver, headers(), Lookup, the_strict_form_never_takes_the_proxy_for_the_client() (+6 more)
 
 ### Community 165 - "server"
 Cohesion: 0.29
@@ -1109,7 +1114,7 @@ Cohesion: 0.20
 Nodes (10): mount, role, bucket, database, vault, mount, address, kubernetesAuth (+2 more)
 
 ### Community 167 - "backup.rs"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (17): an_object_gone_since_the_listing_is_skipped(), BackupError, Busy, Db, LockLost, NoStorage, Objects, Other (+9 more)
 
 ### Community 168 - "backup"
@@ -1121,8 +1126,8 @@ Cohesion: 0.22
 Nodes (9): cnpg, annotations, enabled, instances, name, operatorNamespace, storage, size (+1 more)
 
 ### Community 171 - "kura-cli/src/config.rs"
-Cohesion: 0.23
-Nodes (10): Attached, Config, config_and_credentials_round_trip_privately(), Credentials, default_home(), home_from(), refresh_token(), set_refresh_token() (+2 more)
+Cohesion: 0.22
+Nodes (11): an_update_keeps_what_another_command_wrote(), Attached, Config, config_and_credentials_round_trip_privately(), Credentials, default_home(), home_from(), refresh_token() (+3 more)
 
 ### Community 172 - "Chart.yaml"
 Cohesion: 0.29
@@ -1130,15 +1135,15 @@ Nodes (6): apiVersion, appVersion, description, name, type, version
 
 ### Community 173 - "problem"
 Cohesion: 0.09
-Nodes (26): Basic, Env, env(), env_stored(), file(), Who, who(), a_folder_is_an_entry_older_clients_never_see() (+18 more)
+Nodes (27): lock_credentials(), the_credentials_are_held_by_one_command(), Basic, Env, env(), env_stored(), file(), Who (+19 more)
 
-### Community 174 - "limits.rs"
-Cohesion: 0.23
-Nodes (7): counts_per_key_and_route_and_says_when_to_retry(), limit_of(), LIMITS, MAX_TRACKED, RateLimiter, WINDOW, WindowKey
+### Community 174 - "super"
+Cohesion: 0.12
+Nodes (15): a_full_table_is_swept_once_a_second(), counts_per_key_and_route_and_says_when_to_retry(), limit_of(), LIMITS, MAX_TRACKED, RateLimiter, SWEEP, WINDOW (+7 more)
 
-### Community 175 - "adapters-inbound/src/webhook.rs"
-Cohesion: 0.13
-Nodes (6): ReasonCode, .SUCCESS, a_vault_needs_its_tenant_and_a_listed_namespace(), KuraAdmission, router(), vault_allowed()
+### Community 175 - "app/sync_state.rs"
+Cohesion: 0.17
+Nodes (11): SyncCounts, caught_up(), COUNT_MAX, DeviceReport, DeviceSync, my_device_vaults(), pushed(), put_report() (+3 more)
 
 ### Community 176 - "RFC 0005 — Folder-restricted viewers and the web reader"
 Cohesion: 0.15
@@ -1156,17 +1161,21 @@ Nodes (6): memory, cpu, memory, resources, limits, requests
 Cohesion: 0.33
 Nodes (6): monitoring, prometheusRule, serviceMonitor, enabled, enabled, interval
 
-### Community 180 - "HelpPage.vue"
-Cohesion: 0.15
-Nodes (17): ConsoleConfig, loadedConfig(), RFC-0003, deviceOf(), PluginBuild, pluginBuild(), setupLink(), build (+9 more)
+### Community 180 - "adapters-inbound/src/webhook.rs"
+Cohesion: 0.13
+Nodes (6): ReasonCode, .SUCCESS, a_vault_needs_its_tenant_and_a_listed_namespace(), KuraAdmission, router(), vault_allowed()
 
 ### Community 181 - "tests/chunks.rs"
 Cohesion: 0.17
-Nodes (22): a_failed_commit_leaves_the_object_for_the_sweep(), batches_answer_in_order_within_their_budget(), bucket_object_is_not_plaintext(), commit_blob(), concurrent_uploads_respect_the_quota(), hash_mismatch_is_422(), manifests_are_stored_all_or_none(), objects() (+14 more)
+Nodes (23): blob_hash(), a_failed_commit_leaves_the_object_for_the_sweep(), batches_answer_in_order_within_their_budget(), bucket_object_is_not_plaintext(), commit_blob(), concurrent_uploads_respect_the_quota(), hash_mismatch_is_422(), manifests_are_stored_all_or_none() (+15 more)
 
 ### Community 182 - "image"
 Cohesion: 0.40
 Nodes (5): image, digest, pullPolicy, repository, tag
+
+### Community 183 - "client.ts"
+Cohesion: 0.05
+Nodes (34): 18.2 Divergences from the text, 18.3 What the proof observed, 18.4 Threats against the tests, 18. Revision against the tree (2026-11-18), browserName(), ensureDevice(), Retryable, RFC-0003 (+26 more)
 
 ### Community 184 - "versions"
 Cohesion: 0.06
@@ -1193,52 +1202,52 @@ Cohesion: 0.15
 Nodes (13): name, needs, runs-on, jobs, chart, plugin, sign, name (+5 more)
 
 ### Community 190 - "app/documents.rs"
-Cohesion: 0.16
-Nodes (10): config_files(), DocumentsBody, DocumentsResult, MAX_BODY_BYTES, MAX_DOCUMENTS, Operator, put_documents(), ROUTE (+2 more)
+Cohesion: 0.12
+Nodes (15): config_files(), DocumentsBody, DocumentsResult, MAX_BODY_BYTES, MAX_DOCUMENTS, Operator, put_documents(), ROUTE (+7 more)
 
 ### Community 191 - "18. Revision against the tree (2026-11-17)"
 Cohesion: 0.29
 Nodes (7): 18.1 What shipped, 18.2 Where it differs from the text, 18.3 What the proof observed, 18.4 §7, the tests that prove each row, 18.5 §8, supply chain, 18.6 §4.5, mocks against what shipped, 18. Revision against the tree (2026-11-17)
 
 ### Community 192 - "history.rs"
-Cohesion: 0.08
-Nodes (29): a_pass_from_zero_pages_past_the_horizon(), eid(), epochs_change_once_with_the_cluster_identity(), history_and_restore(), history_names_the_person_beside_the_device(), purged_deletions_move_the_horizon(), retention_prunes_history_but_never_a_head(), S (+21 more)
+Cohesion: 0.10
+Nodes (28): a_pass_from_zero_pages_past_the_horizon(), eid(), epochs_change_once_with_the_cluster_identity(), history_and_restore(), history_names_the_person_beside_the_device(), purged_deletions_move_the_horizon(), retention_prunes_history_but_never_a_head(), S (+20 more)
 
 ### Community 193 - "wire.rs"
-Cohesion: 0.08
-Nodes (30): Diff, Author, ChangesResponse, commit_bodies_parse_strictly(), eid(), entry_ids_are_uuid_v7(), EntryId, EntryState (+22 more)
+Cohesion: 0.09
+Nodes (27): Author, commit_bodies_parse_strictly(), eid(), entry_ids_are_uuid_v7(), EntryId, Operation, Delete, Folder (+19 more)
 
 ### Community 194 - "android.sh"
 Cohesion: 0.57
 Nodes (6): adb(), ANDROID_HOME, booted(), sdk(), android.sh script, wait_boot()
 
-### Community 195 - "10. Operability"
-Cohesion: 0.50
-Nodes (4): 10.1 Observability, 10.2 Failure modes, 10.3 Performance and capacity, 10. Operability
+### Community 195 - ".changes"
+Cohesion: 0.11
+Nodes (18): 16. Implementation phases, 18.1 What shipped, 18.2 Divergences from the text, 18.3 What the proof observed, 18.4 Threats against the tests, 18. Revision against the tree (2026-11-18), 10.1 Observability, 10.2 Failure modes (+10 more)
 
 ### Community 197 - "reader.sh"
 Cohesion: 0.36
 Nodes (11): api(), as(), chunk_of(), cleanup(), device(), entry(), fail(), hits() (+3 more)
 
-### Community 198 - "Api"
-Cohesion: 0.19
-Nodes (4): Api, DeviceView, Shares, TokenView
+### Community 198 - ".json"
+Cohesion: 0.16
+Nodes (6): Api, DeviceView, ScopeRule, Shares, TokenView, VaultView
 
 ### Community 199 - "bindings"
 Cohesion: 0.17
 Nodes (16): claimValue, paths, role, categories, KuraVault campaign, apiVersion, kind, spec (+8 more)
 
 ### Community 200 - "overrides"
-Cohesion: 0.29
-Nodes (6): auditConfig, ignoreGhsas, overrides, glob, js-yaml, minimatch
+Cohesion: 0.25
+Nodes (7): auditConfig, ignoreGhsas, overrides, cross-spawn, glob, js-yaml, minimatch
 
 ### Community 201 - "test_db"
-Cohesion: 0.20
-Nodes (14): test_db(), local_master_key_wraps_data_keys(), a_chunk_cannot_claim_another_tenant(), app_role_is_not_owner(), definer_functions_return_only_what_they_name(), devices_are_isolated_by_subject(), every_table_forces_rls(), jwks_survive_a_restart_without_the_provider() (+6 more)
+Cohesion: 0.22
+Nodes (13): test_db(), a_chunk_cannot_claim_another_tenant(), app_role_is_not_owner(), definer_functions_return_only_what_they_name(), devices_are_isolated_by_subject(), every_table_forces_rls(), jwks_survive_a_restart_without_the_provider(), pooled_connection_does_not_leak_tenant() (+5 more)
 
 ### Community 202 - "src/maintenance.rs"
-Cohesion: 0.12
-Nodes (27): MaintenanceConfig, BATCH, Batches, collect_chunks(), delete_objects(), DELETED_ENTRY_TTL_HOURS, lock_held(), MaintenanceError (+19 more)
+Cohesion: 0.10
+Nodes (29): MaintenanceConfig, BACKUP_LOCK, BATCH, Batches, collect_chunks(), delete_objects(), DELETED_ENTRY_TTL_HOURS, lock_held() (+21 more)
 
 ### Community 203 - "authz.sh"
 Cohesion: 0.33
@@ -1268,21 +1277,13 @@ Nodes (4): cmds, desc, status, dev:certs
 Cohesion: 0.67
 Nodes (3): ui, flatten, taskfile
 
-### Community 210 - "DnsLabel"
-Cohesion: 0.12
-Nodes (4): DnsLabel, NameError, String, Metadata
-
 ### Community 212 - "InstallPlugin.vue"
 Cohesion: 0.09
-Nodes (24): fflate, fflate@0.8.3, busy, choose(), done, emit, failed, found (+16 more)
+Nodes (23): fflate, busy, choose(), done, emit, failed, found, install() (+15 more)
 
-### Community 213 - "GatewayError"
-Cohesion: 0.20
-Nodes (8): GatewayError, Refused, SourceIsFiles, Unauthorized, Unreachable, FakeGateway, State, view()
-
-### Community 214 - "verdict.rs"
-Cohesion: 0.24
-Nodes (11): Advisory, Failure, a_refused_set_names_the_offender_on_every_other_resource(), an_applied_set_shows_the_servers_status_and_advisories(), code(), describe(), ObjectView, PushResult (+3 more)
+### Community 214 - "auth/mod.rs"
+Cohesion: 0.08
+Nodes (16): algorithm(), AuthError, Invalid, Jwt, Provider, crate::problem::ApiError, LEEWAY_SECS, MAX_TOKEN_BYTES (+8 more)
 
 ### Community 215 - "PaneResizer.vue"
 Cohesion: 0.29
@@ -1300,6 +1301,10 @@ Nodes (8): 6.1 Data model (migration `0001_init.sql` since the squash, formerly 
 Cohesion: 0.67
 Nodes (3): cmds, desc, dev:certs:renew
 
+### Community 219 - "6. Detailed design"
+Cohesion: 0.29
+Nodes (6): 6.1 `kura-core`, 6.2 Server, 6.3 Clients, 6. Detailed design, 6.P Proof against a real client, walk()
+
 ### Community 220 - "operator.sh"
 Cohesion: 0.32
 Nodes (11): binding(), fail(), generation(), helm_kura(), k(), KIND_EXPERIMENTAL_PROVIDER, pass(), put() (+3 more)
@@ -1309,16 +1314,16 @@ Cohesion: 0.50
 Nodes (4): KuraTenant other, apiVersion, kind, metadata
 
 ### Community 223 - "notify.rs"
-Cohesion: 0.10
-Nodes (22): CHANNEL, check_epoch(), CONFIG_CHANNEL, connect_listener(), Event, Change, Pull, Revoked (+14 more)
+Cohesion: 0.09
+Nodes (23): CHANNEL, check_epoch(), CONFIG_CHANNEL, connect_listener(), Event, Change, Pull, Revoked (+15 more)
 
 ### Community 224 - "release.yml"
 Cohesion: 0.22
 Nodes (8): concurrency, cancel-in-progress, group, name, on, push, permissions, tags
 
 ### Community 225 - "duration"
-Cohesion: 0.19
-Nodes (7): LocalSecrets, local_storage(), MAX_RETRIES, s3(), Storage, StorageError, TIMEOUT
+Cohesion: 0.18
+Nodes (9): LocalSecrets, local_storage(), MAX_RETRIES, s3(), Storage, StorageError, TIMEOUT, BucketSecret (+1 more)
 
 ### Community 226 - "config-view.sh"
 Cohesion: 0.40
@@ -1331,6 +1336,10 @@ Nodes (8): 18.1 What shipped, 18.2 Where the tree differs from the text, 18.3 Wh
 ### Community 228 - "networkPolicy"
 Cohesion: 0.40
 Nodes (5): networkPolicy, enabled, ingressNamespace, monitoringNamespace, operatorNamespace
+
+### Community 229 - "DataKey"
+Cohesion: 0.29
+Nodes (4): DataKey, open_value(), seal_value(), values_open_only_under_their_context()
 
 ### Community 230 - "name"
 Cohesion: 0.21
@@ -1357,8 +1366,8 @@ Cohesion: 0.29
 Nodes (7): 7.1 Threat model, 7.2 Authentication and authorisation, 7.3 Input handling and injection, 7.4 Secrets and cryptography, 7.5 Abuse and resource exhaustion, 7.6 Existing defences that still hold, 7. Security
 
 ### Community 237 - "remote.ts"
-Cohesion: 0.05
-Nodes (33): 6.3 Clients, 7.1 Threat model, author, description, id, isDesktopOnly, minAppVersion, name (+25 more)
+Cohesion: 0.09
+Nodes (31): RFC-8628, 6.2 `kura-server`, AuthError, AuthFailure, call(), discover(), Discovery, fnv() (+23 more)
 
 ### Community 238 - "7. Security"
 Cohesion: 0.29
@@ -1396,24 +1405,24 @@ Nodes (6): 4.1 Configuration, 4.2 Behaviour rules, 4.3 Validation, 4.4 API surfa
 Cohesion: 0.50
 Nodes (4): 5.1 Components, 5.2 Sign-in, 5.3 From a fact to a webhook, 5. Architecture
 
-### Community 247 - "binary.rs"
-Cohesion: 0.13
-Nodes (8): apply(), binary(), create(), eventually(), free_port(), POLL, the_binary_pushes_over_tls_and_its_webhook_guards_the_apiserver(), TIMEOUT
+### Community 247 - "7. Security"
+Cohesion: 0.29
+Nodes (7): 7.1 Threat model, 7.2 Authentication and authorisation, 7.3 Input handling, 7.4 Secrets and cryptography, 7.5 Abuse, 7.6 Existing defences that still hold, 7. Security
 
 ### Community 249 - "files.rs"
-Cohesion: 0.25
-Nodes (13): ConfigFiles, FilesError, Io, TooLarge, TooMany, generation_depends_on_names_and_contents(), MAX_FILE_BYTES, MAX_FILES (+5 more)
+Cohesion: 0.26
+Nodes (12): ConfigFiles, FilesError, Io, TooLarge, TooMany, generation_depends_on_names_and_contents(), MAX_FILE_BYTES, MAX_FILES (+4 more)
 
 ### Community 250 - "claimMappings"
 Cohesion: 0.13
 Nodes (17): claim, roles, spec, spec, spec, maxFileSize, storage, admin (+9 more)
 
-### Community 251 - "scope.rs"
-Cohesion: 0.10
-Nodes (17): a_scope_reads_and_writes_under_its_folders_only(), check_folder(), check_rules(), empty_scope_sees_nothing(), fold(), like_patterns_escape_wildcards(), MAX_SCOPES, PathScope (+9 more)
+### Community 251 - "reader.rs"
+Cohesion: 0.09
+Nodes (24): ChangesResponse, ChangesQuery, EntriesQuery, get_changes(), get_entries(), Head, open(), PAGE (+16 more)
 
 ### Community 252 - "reconcile/status.rs"
-Cohesion: 0.24
+Cohesion: 0.26
 Nodes (6): build(), config_advisories(), observed_generation(), ready(), StoredStatus, widened()
 
 ### Community 253 - "kura-operator/values.yaml"
@@ -1432,9 +1441,9 @@ Nodes (13): task, vars, tasks, version:check, version:set, version, cmds, desc (
 Cohesion: 0.13
 Nodes (16): name, needs, runs-on, strategy, strategy, archive, cross, file (+8 more)
 
-### Community 258 - "kura-core/src/config.rs"
-Cohesion: 0.33
-Nodes (12): categories_never_include_what_stays_on_the_device(), category(), home(), item_of(), items_and_homes(), like_patterns_cover_viewable(), only_files_without_secrets_are_viewable(), plugin_of() (+4 more)
+### Community 258 - "problem"
+Cohesion: 0.20
+Nodes (10): admin_status(), AdminStatus, current(), SERVER_VERSION, with_quota_conditions(), Me, me(), tenant_role() (+2 more)
 
 ### Community 259 - "tasks"
 Cohesion: 0.07
@@ -1457,8 +1466,8 @@ Cohesion: 0.50
 Nodes (7): api(), cleanup(), fail(), pass(), serve(), notify.sh script, sql()
 
 ### Community 264 - "RFC 0001 — implementation plan"
-Cohesion: 0.14
-Nodes (12): 0. Before the first line of code, 2. Phase 2 — chunks, blobs, encryption, quota, 3. Phase 3 — changes, commits, kura-core, kura-cli, 4. Phase 4 — merge, notifications, plugin, 5. Phase 5 — history, retention, resync, 6. Phase 6 — operations, 7. Phase 7 — scoped tokens and search, 8. Phase 8 — Obsidian configuration (+4 more)
+Cohesion: 0.20
+Nodes (10): 0. Before the first line of code, 2. Phase 2 — chunks, blobs, encryption, quota, 3. Phase 3 — changes, commits, kura-core, kura-cli, 4. Phase 4 — merge, notifications, plugin, 5. Phase 5 — history, retention, resync, 6. Phase 6 — operations, 7. Phase 7 — scoped tokens and search, 8. Phase 8 — Obsidian configuration (+2 more)
 
 ### Community 265 - "Security Policy"
 Cohesion: 0.13
@@ -1469,8 +1478,8 @@ Cohesion: 0.40
 Nodes (5): key, name, migrate, annotations, databaseUrlSecret
 
 ### Community 267 - "src/db.rs"
-Cohesion: 0.08
-Nodes (27): caught_up(), COUNT_MAX, DeviceReport, DeviceSync, my_device_vaults(), pushed(), put_report(), record() (+19 more)
+Cohesion: 0.14
+Nodes (16): ACQUIRE_TIMEOUT, begin_subject(), begin_tenant_snapshot(), check_schema(), connect(), crate::problem::ApiError, DbError, BinaryTooOld (+8 more)
 
 ### Community 268 - "Group `kura`"
 Cohesion: 0.08
@@ -1529,8 +1538,8 @@ Cohesion: 0.50
 Nodes (4): 5.1 One scope type, two questions, 5.2 Which routes a token reaches, 5.3 A recap written by the bot, 5. Architecture
 
 ### Community 282 - "dependencies"
-Cohesion: 0.14
-Nodes (14): dompurify, @fontsource/jetbrains-mono, @fontsource/silkscreen, mermaid, dependencies, axios@^1.20.0, dompurify@^3.4.18, @fontsource/jetbrains-mono@^5.3.0 (+6 more)
+Cohesion: 0.13
+Nodes (15): dompurify, @fontsource/jetbrains-mono, @fontsource/silkscreen, mermaid, dependencies, axios@^1.20.0, dompurify@^3.5.0, fflate@0.8.3 (+7 more)
 
 ### Community 284 - "properties"
 Cohesion: 0.07
@@ -1544,9 +1553,9 @@ Nodes (3): 15. Decisions and open questions, Resolved, Still open
 Cohesion: 0.67
 Nodes (3): obsidian, flatten, taskfile
 
-### Community 287 - "Api"
-Cohesion: 0.22
-Nodes (10): token(), token_create(), token_list(), token_scopes(), TokenAction, Create, List, Revoke (+2 more)
+### Community 287 - "tests/search.rs"
+Cohesion: 0.26
+Nodes (7): a_failing_index_job_is_kept_after_five_attempts(), a_scoped_token_searches_under_its_prefix(), long_paths_and_nul_bytes_are_found(), S, search_is_opt_in_indexes_markdown_and_follows_edits(), setup(), the_queries_fold_accents_and_stems()
 
 ### Community 288 - "security"
 Cohesion: 0.67
@@ -1556,13 +1565,13 @@ Nodes (3): security, flatten, taskfile
 Cohesion: 0.12
 Nodes (13): GET, revalidate, dynamic, GET, revalidate, dynamic, generateStaticParams, GET (+5 more)
 
-### Community 290 - "connect_and_watch"
-Cohesion: 0.20
-Nodes (11): connect_and_watch(), fingerprint(), on_socket(), Socketed, Reconnect, Stop, watch(), watch_needs_one_attached_vault() (+3 more)
+### Community 290 - "DnsLabel"
+Cohesion: 0.12
+Nodes (4): DnsLabel, NameError, String, Metadata
 
 ### Community 291 - "operator.rs"
-Cohesion: 0.06
-Nodes (29): algorithm(), AuthError, Invalid, Jwt, Provider, crate::problem::ApiError, LEEWAY_SECS, MAX_TOKEN_BYTES (+21 more)
+Cohesion: 0.11
+Nodes (15): audience_issuer_expiry_and_algorithm_are_checked(), Claims, claims(), ISSUER, keys_come_from_the_cluster_issuer_with_a_bearer_and_no_redirect(), LEEWAY_SECS, now(), only_the_configured_service_account_passes() (+7 more)
 
 ### Community 292 - "18. Revision against the tree (2026-11-22)"
 Cohesion: 0.25
@@ -1661,8 +1670,8 @@ Cohesion: 0.25
 Nodes (7): Build a manifest, Example, `spec.bindings[]` [#spec.bindings], `spec.chunking` [#spec.chunking], `spec.configSync` [#spec.configSync], Spec fields, `spec.tenantRef` [#spec.tenantRef]
 
 ### Community 317 - "sim.rs"
-Cohesion: 0.14
-Nodes (8): both_batch_routes_carried_chunks(), Device, devices_converge_and_lose_nothing(), edit_notes(), MemHost, no_line_is_lost(), Rng, run()
+Cohesion: 0.23
+Nodes (7): both_batch_routes_carried_chunks(), Device, devices_converge_and_lose_nothing(), edit_notes(), no_line_is_lost(), Rng, run()
 
 ### Community 318 - "monitoring.mdx"
 Cohesion: 0.25
@@ -1724,13 +1733,17 @@ Nodes (4): How calls are counted, Limits per route, Other bounds, What clients d
 Cohesion: 0.40
 Nodes (3): eslintConfig, eslint-config-next@16.4.6, eslint-config-next
 
-### Community 333 - "rfc0002-batched-transfers.md"
-Cohesion: 0.40
-Nodes (3): Divergences, Progress, RFC 0002 — implementation plan
+### Community 333 - "rfc0001-implementation-plan.md"
+Cohesion: 0.22
+Nodes (5): Divergences, Progress, RFC 0002 — implementation plan, weebo-kura, Setup
 
 ### Community 334 - "7. Security"
 Cohesion: 0.29
 Nodes (7): 7.1 Threat model, 7.2 Authentication and authorisation, 7.3 Input handling and injection, 7.4 Secrets and cryptography, 7.5 Abuse and resource exhaustion, 7.6 Existing defences that still hold, 7. Security
+
+### Community 335 - "perf.rs"
+Cohesion: 0.17
+Nodes (6): apply(), kura_operator_fits_a_small_cluster(), ready(), vault(), VAULTS, webhook_refuses_unlisted_namespace()
 
 ### Community 336 - "RFC 0004 — implementation plan"
 Cohesion: 0.40
@@ -1743,6 +1756,10 @@ Nodes (9): 18.1 What shipped, 18.2 Divergences from the text, 18.3 What the proo
 ### Community 338 - "10. Operability"
 Cohesion: 0.50
 Nodes (4): 10.1 Observability, 10.2 Failure modes, 10.3 Performance and capacity, 10. Operability
+
+### Community 341 - "overrides"
+Cohesion: 0.33
+Nodes (5): allowBuilds, esbuild, overrides, cross-spawn, minimatch@11
 
 ### Community 343 - "perf"
 Cohesion: 0.67
@@ -1760,20 +1777,16 @@ Nodes (22): additionalProperties, properties, type, type, pattern, type, additio
 Cohesion: 0.10
 Nodes (21): type, additionalProperties, properties, type, type, additionalProperties, type, items (+13 more)
 
-### Community 352 - "RemoteAdapter"
-Cohesion: 0.17
-Nodes (4): decode(), hashes(), RemoteAdapter, SyncOptions
-
-### Community 353 - "4. User-facing design"
-Cohesion: 0.33
-Nodes (6): 4.1 Configuration, 4.2 Behaviour rules, 4.3 Validation, 4.4 API surface, 4.5 Mocks, 4. User-facing design
+### Community 352 - "5. Architecture"
+Cohesion: 0.40
+Nodes (5): 5.1 Components, 5.2 A push crossing the components, 5.3 Deciding the outcome of one pushed operation, 5.4 Invariants, 5. Architecture
 
 ### Community 354 - "tests/documents.rs"
-Cohesion: 0.17
-Nodes (22): capture_logs(), env_custom(), OPERATOR, a_push_applies_like_files(), every_push_is_an_audit_line(), base(), capacity_at_two_thousand_documents(), documents_body_and_count_limits() (+14 more)
+Cohesion: 0.33
+Nodes (17): a_push_applies_like_files(), base(), capacity_at_two_thousand_documents(), documents_body_and_count_limits(), documents_refuses_other_identities(), empty_set_refused(), files_mode_refuses_every_push(), object() (+9 more)
 
 ### Community 355 - "tests/shares.rs"
-Cohesion: 0.39
+Cohesion: 0.36
 Nodes (8): D, every_answer_names_the_server_version(), kind(), S, setup(), shared_config_hidden_from_other_member(), vault_plugins_are_code_only_from_a_manager(), web_device_lists_config_spaces_only()
 
 ### Community 356 - "kura-operator/Chart.yaml"
@@ -1784,9 +1797,9 @@ Nodes (17): apiVersion, appVersion, dependencies, name, repository, version, des
 Cohesion: 0.11
 Nodes (18): additionalProperties, properties, type, additionalProperties, properties, type, properties, items (+10 more)
 
-### Community 358 - "4. User-facing design"
-Cohesion: 0.33
-Nodes (6): 4.1 Configuration, 4.2 Behaviour rules, 4.3 Validation, 4.4 API surface, 4.5 Mocks, 4. User-facing design
+### Community 358 - "src/vault.rs"
+Cohesion: 0.16
+Nodes (8): DatabaseSecret, default_region(), kv2_paths_split_into_mount_and_secret(), secrets_never_print(), SERVICE_ACCOUNT_TOKEN, split_kv2(), TIMEOUT, TOKEN_ENV
 
 ### Community 359 - "operator:test"
 Cohesion: 0.08
@@ -1821,8 +1834,8 @@ Cohesion: 0.14
 Nodes (14): enabled, secretName, webhook, annotations, caBundle, certManager, containerPort, enabled (+6 more)
 
 ### Community 367 - "6. Detailed design"
-Cohesion: 0.33
-Nodes (6): 6.1 `kura-api`, 6.2 `kura-server`, 6.3 `kura-operator`, generated from the kit, 6.4 Charts, 6. Detailed design, 6.P Proof against a real client
+Cohesion: 0.40
+Nodes (5): 6.1 `kura-api`, 6.3 `kura-operator`, generated from the kit, 6.4 Charts, 6. Detailed design, 6.P Proof against a real client
 
 ### Community 368 - "6. Detailed design"
 Cohesion: 0.29
@@ -1852,9 +1865,9 @@ Nodes (11): items, type, type, claims, limits, requests, resources, type (+3 mor
 Cohesion: 0.33
 Nodes (6): 7.2 Authentication and authorisation, 7.3 Input handling and injection, 7.4 Secrets and cryptography, 7.5 Abuse and resource exhaustion, 7.6 Existing defences that still hold, 7. Security
 
-### Community 375 - "4. User-facing design"
+### Community 375 - "kura-core/src/config.rs"
 Cohesion: 0.33
-Nodes (6): 4.1 Configuration, 4.2 Behaviour rules, 4.3 Validation, 4.4 API surface, 4.5 Mocks, 4. User-facing design
+Nodes (12): categories_never_include_what_stays_on_the_device(), category(), home(), item_of(), items_and_homes(), like_patterns_cover_viewable(), only_files_without_secrets_are_viewable(), plugin_of() (+4 more)
 
 ### Community 376 - "prometheusRule"
 Cohesion: 0.25
@@ -1877,7 +1890,7 @@ Cohesion: 0.29
 Nodes (7): serviceMonitor, enabled, interval, labels, metricRelabelings, relabelings, scrapeTimeout
 
 ### Community 381 - "plugin-zip.ts"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (8): vite, vite@^8.3.8, pluginZip(), RFC-0010, zip(), frameHash(), RFC-0003, RFC-0005
 
 ### Community 382 - "resources"
@@ -1900,10 +1913,6 @@ Nodes (6): type, crossNamespace, references, additionalProperties, properties, t
 Cohesion: 0.33
 Nodes (5): Install, Moving from files, One source at a time, What you see when it goes wrong, Who may change what
 
-### Community 387 - "ShareState"
-Cohesion: 0.50
-Nodes (4): ShareState, Default, Off, On
-
 ### Community 388 - "image"
 Cohesion: 0.40
 Nodes (5): image, digest, pullPolicy, repository, tag
@@ -1917,8 +1926,8 @@ Cohesion: 0.40
 Nodes (4): additionalProperties, $schema, title, type
 
 ### Community 391 - "HistoryPanel.vue"
-Cohesion: 0.03
-Nodes (79): 18.1 What shipped, 18.2 Divergences from the text, 18.3 What the proof observed, 18.4 Threats against the tests, 18. Revision against the tree (2026-11-18), markdown-it, markdown-it@^15.0.3, order (+71 more)
+Cohesion: 0.06
+Nodes (46): markdown-it, markdown-it@^15.0.3, BRIDGE, bridgeHash(), RFC-0005, Box, drawEdge(), Edge (+38 more)
 
 ### Community 392 - "operator-chart"
 Cohesion: 0.40
@@ -1944,9 +1953,9 @@ Nodes (4): shutdown, drainSeconds, preStopSleepSeconds, terminationGracePeriodSe
 Cohesion: 0.50
 Nodes (4): watch, clusterKinds, labelSelector, namespace
 
-### Community 398 - "10. Operability"
-Cohesion: 0.50
-Nodes (4): 10.1 Observability, 10.2 Failure modes, 10.3 Performance and capacity, 10. Operability
+### Community 398 - "kura-core/src/webhook.rs"
+Cohesion: 0.30
+Nodes (7): a_target_is_https_without_credentials(), ip(), MAX_URL, private_and_special_addresses_are_refused(), refused_by_default(), Target, TargetError
 
 ### Community 399 - "api"
 Cohesion: 0.67
@@ -1976,9 +1985,9 @@ Nodes (4): 10.1 Observability, 10.2 Failure modes, 10.3 Performance and capacity
 Cohesion: 0.40
 Nodes (3): Divergences, Progress, RFC 0005 — implementation plan
 
-### Community 406 - "scalar.rs"
-Cohesion: 0.31
-Nodes (5): API_DOCS_CSP, scalar(), SCALAR_BUNDLE_PATH, scalar_unavailable_html(), the_reference_loads_nothing_from_a_third_party()
+### Community 406 - "kura-server/src/lib.rs"
+Cohesion: 0.52
+Nodes (3): Background, background(), serve()
 
 ### Community 407 - "10. Operability"
 Cohesion: 0.50
@@ -1996,37 +2005,49 @@ Nodes (4): 5.1 The push, 5.2 The server's two sources, 5.3 The operator inside, 
 Cohesion: 0.67
 Nodes (3): 15. Decisions and open questions, Resolved, Still open
 
-### Community 411 - "15. Decisions and open questions"
-Cohesion: 0.67
-Nodes (3): 15. Decisions and open questions, Resolved, Still open
+### Community 411 - "Api"
+Cohesion: 0.24
+Nodes (11): remote_entries(), sync_config(), token(), token_create(), token_list(), token_scopes(), TokenAction, Create (+3 more)
 
-### Community 412 - "5. Architecture"
-Cohesion: 0.67
-Nodes (3): 5.1 Where the fact comes from, 5.2 Who sees which row, 5. Architecture
+### Community 412 - "run_sync"
+Cohesion: 0.24
+Nodes (7): bytes_for_people(), code_of(), confirm(), exit_codes_follow_section_4_5(), human(), report_outcome(), run_sync()
 
 ### Community 413 - "15. Decisions and open questions"
 Cohesion: 0.67
 Nodes (3): 15. Decisions and open questions, Resolved, Still open
 
+### Community 414 - "chunk_stats.rs"
+Cohesion: 0.27
+Nodes (8): BATCH_BYTES, BATCH_RECORDS, batches(), files(), KIB, main(), pct(), SETTINGS
+
+### Community 416 - "manifest.json"
+Cohesion: 0.25
+Nodes (7): author, description, id, isDesktopOnly, minAppVersion, name, version
+
+### Community 417 - "10. Operability"
+Cohesion: 0.50
+Nodes (4): 10.1 Observability, 10.2 Failure modes, 10.3 Performance and capacity, 10. Operability
+
 ## Knowledge Gaps
-- **249 isolated node(s):** `Put`, `Delete`, `Folder`, `Accepted`, `Merged` (+244 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3334 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **249 isolated node(s):** `Denied`, `InvalidGrant`, `Revoke`, `Stop`, `Reconnect` (+244 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3336 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `18.3 What the proof observed` connect `RFC 0010 — Obsidian configuration across profiles, plugins on a vault, and client updates` to `cli.rs`?**
-  _High betweenness centrality (0.230) - this node is a cross-community bridge._
+- **Why does `18.3 What the proof observed` connect `.changes` to `cli.rs`?**
+  _High betweenness centrality (0.232) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `SharedState` (e.g. with `call()` and `state()`) actually correct?**
   _`SharedState` has 7 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Put`, `Delete`, `Folder` to the rest of the system?**
+- **What connects `Denied`, `InvalidGrant`, `Revoke` to the rest of the system?**
   _249 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `VaultAccess` be split into smaller, more focused modules?**
-  _Cohesion score 0.09433962264150944 - nodes in this community are weakly interconnected._
-- **Why does `folders_sync_between_devices()` connect `cli.rs` to `RFC 0010 — Obsidian configuration across profiles, plugins on a vault, and client updates`?**
-  _High betweenness centrality (0.230) - this node is a cross-community bridge._
+  _Cohesion score 0.09728506787330317 - nodes in this community are weakly interconnected._
+- **Why does `folders_sync_between_devices()` connect `cli.rs` to `.changes`?**
+  _High betweenness centrality (0.232) - this node is a cross-community bridge._
 - **Should `reconcile/mod.rs` be split into smaller, more focused modules?**
   _Cohesion score 0.11428571428571428 - nodes in this community are weakly interconnected._
-- **Why does `isRecord()` connect `auth.ts` to `update.ts`, `RFC 0010 — Obsidian configuration across profiles, plugins on a vault, and client updates`, `t`, `remote.ts`, `obsidianRegistry`, `KuraPlugin`, `RFC 0002 — Batched chunk and manifest transfers`, `plugin/src/config.ts`?**
-  _High betweenness centrality (0.103) - this node is a cross-community bridge._
+- **Why does `isRecord()` connect `remote.ts` to `update.ts`, `.changes`, `KuraPlugin`, `obsidianRegistry`, `KuraPlugin`, `RFC 0002 — Batched chunk and manifest transfers`, `plugin/src/config.ts`, `remote.ts`?**
+  _High betweenness centrality (0.106) - this node is a cross-community bridge._

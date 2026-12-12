@@ -561,9 +561,20 @@ pub async fn purge_loop(pool: sqlx::PgPool, shutdown: tokio_util::sync::Cancella
 
 /// One purge function: logs how many rows it removed, or why it failed.
 async fn purge_step(pool: &sqlx::PgPool, sql: &'static str, done: &str, failed: &str) {
-    match sqlx::query_scalar::<_, i64>(sql).fetch_one(pool).await {
+    match purge_all(pool, sql).await {
         Ok(n) if n > 0 => tracing::info!(purged = n, "{done}"),
         Ok(_) => {}
         Err(e) => tracing::warn!(error = %e, "{failed}"),
+    }
+}
+
+/// Repeats a purge function, a bounded batch a call, until it removes nothing.
+pub async fn purge_all(pool: &sqlx::PgPool, sql: &'static str) -> Result<i64, sqlx::Error> {
+    let mut total = 0i64;
+    loop {
+        match sqlx::query_scalar::<_, i64>(sql).fetch_one(pool).await? {
+            0 => return Ok(total),
+            n => total = total.saturating_add(n),
+        }
     }
 }

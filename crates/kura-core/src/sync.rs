@@ -88,6 +88,14 @@ pub struct LocalState {
     pub entries: BTreeMap<EntryId, Known>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pending: Option<Pending>,
+    /// The journal of a pull window: every version it may write, saved once
+    /// before the first, so a first sync does not save the state per file.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub planned: Vec<EntryState>,
+    /// [`Options::max_file_size`] at the last pull: larger files were skipped
+    /// and lie behind the cursor. Absent from states written before it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size_limit: Option<u64>,
     /// Folder entries (RFC 0007), apart from files: they have no content.
     /// Absent from states written before them, so the version stays.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -104,6 +112,8 @@ impl LocalState {
             cursor: 0,
             entries: BTreeMap::new(),
             pending: None,
+            planned: Vec::new(),
+            size_limit: None,
             folders: BTreeMap::new(),
         }
     }
@@ -287,7 +297,7 @@ pub struct Report {
     /// Remote changes not applied because the local file changed meanwhile;
     /// the next run pushes the local edit against its old base.
     pub deferred: Vec<VaultPath>,
-    /// The push was refused (role, quota): local changes are kept.
+    /// The push was refused (role, quota, file size): local changes are kept.
     pub refused: Option<RemoteError>,
     /// Local changes outside [`Options::writable`]: nothing was pushed, the
     /// pull ran (RFC 0004 §6.6).
@@ -402,7 +412,8 @@ async fn run<H: Host, R: Remote>(
         Ok(()) => {}
         Err(SyncError::Remote(
             e @ RemoteError::Problem {
-                status: 403 | 422, ..
+                status: 403 | 413 | 422,
+                ..
             },
         )) => {
             report.refused = Some(e);
@@ -418,7 +429,8 @@ async fn run<H: Host, R: Remote>(
             Ok(()) => {}
             Err(SyncError::Remote(
                 e @ RemoteError::Problem {
-                    status: 403 | 422, ..
+                    status: 403 | 413 | 422,
+                    ..
                 },
             )) => report.refused = Some(e),
             Err(e) => return Err(e),
@@ -682,20 +694,48 @@ async fn resync<H: Host, R: Remote>(
     Ok(())
 }
 
-/// A write interrupted by a crash: adopt the file if it holds the new content.
+/// Writes interrupted by a crash: adopt each file that holds its new content.
 async fn recover<H: Host>(
     host: &H,
     state: &mut LocalState,
     params: ChunkParams,
 ) -> Result<(), SyncError> {
-    let Some(p) = state.pending.take() else {
+    let mut journal = std::mem::take(&mut state.planned);
+    journal.extend(state.pending.take().map(|p| p.state));
+    if journal.is_empty() {
         return Ok(());
-    };
-    let s = p.state;
-    if let (Some(meta), Some(blob)) = (host.stat(&s.path).await?, s.blob) {
-        let data = host.read(&s.path).await?;
+    }
+    for s in journal {
+        let known = state.entries.get(&s.entry);
+        // Already recorded, or only the case changed: the old name may reach
+        // the same file, so the pull moves it, as `relocate` does.
+        if known.is_some_and(|k| {
+            k.revision == s.revision || (k.path != s.path && k.path.same_but_case(&s.path))
+        }) {
+            continue;
+        }
+        let (Some(meta), Some(blob)) = (host.stat(&s.path).await?, s.blob) else {
+            continue;
+        };
+        if meta.size != s.size {
+            continue;
+        }
+        // An unreadable file fails alone, in the scan that follows.
+        let Ok(data) = host.read(&s.path).await else {
+            continue;
+        };
         // Otherwise the file is left alone: the next scan sees it as a local edit.
         if blob_of(&data, params).0 == blob {
+            // Another entry held the path: still its own file if untouched,
+            // else the interrupted write replaced it (`clear_path`).
+            if let Some(other) = state.entry_at(&s.path).filter(|e| *e != s.entry) {
+                if let Some(o) = state.entries.get(&other)
+                    && untouched(host, o).await?
+                {
+                    continue;
+                }
+                state.entries.remove(&other);
+            }
             // Killed between writing the new path and trashing the old one
             // (a remote move with an edit): the old file, if untouched, goes
             // now, or it would be pushed as a new note (review 2026-11-15 #10).
@@ -1078,8 +1118,8 @@ async fn upload_manifests<R: Remote>(remote: &R, all: &[Manifest]) -> Result<(),
 }
 
 /// Uploads the chunks a batch's files need, asking the server with one call
-/// per 1,000 hashes across files, then each manifest. A file changed since
-/// the scan is left out, for the next run. Files are read twice at most, so
+/// per 1,000 hashes across files, then each manifest. A file changed or gone
+/// since the scan is left out, for the next run. Files are read twice at most, so
 /// the batch is never held in memory whole.
 async fn upload_batch<'a, H: Host, R: Remote>(
     host: &H,
@@ -1091,7 +1131,9 @@ async fn upload_batch<'a, H: Host, R: Remote>(
     let mut manifests: Vec<(usize, Vec<ChunkHash>)> = Vec::new();
     for (op, pushed) in batch {
         if let Some(p) = pushed {
-            let data = host.read(&p.local).await?;
+            let Ok(data) = host.read(&p.local).await else {
+                continue;
+            };
             let (blob, hashes) = blob_of(&data, params);
             if blob != p.blob {
                 continue;
@@ -1114,13 +1156,23 @@ async fn upload_batch<'a, H: Host, R: Remote>(
     // manifests, in calls of 1,000.
     let mut uploads = ChunkUploads::default();
     let mut blobs: Vec<Manifest> = Vec::with_capacity(manifests.len());
+    let mut gone = std::collections::HashSet::new();
     for (i, hashes) in manifests {
         let Some((_, Some(p))) = ready.get(i) else {
             continue;
         };
         if hashes.iter().any(|h| missing.contains(h)) {
-            let data = host.read(&p.local).await?;
-            for span in chunks(&data, params) {
+            let spans = match host.read(&p.local).await {
+                Ok(data) => Some((chunks(&data, params), data)),
+                Err(_) => None,
+            };
+            let Some((spans, data)) =
+                spans.filter(|(s, _)| s.iter().map(|c| c.hash).eq(hashes.iter().copied()))
+            else {
+                gone.insert(i);
+                continue;
+            };
+            for span in spans {
                 if missing.remove(&span.hash) {
                     let part = data
                         .get(span.offset..span.offset.saturating_add(span.len))
@@ -1136,7 +1188,12 @@ async fn upload_batch<'a, H: Host, R: Remote>(
     }
     uploads.flush(remote).await?;
     upload_manifests(remote, &blobs).await?;
-    Ok(ready)
+    Ok(ready
+        .into_iter()
+        .enumerate()
+        .filter(|(i, _)| !gone.contains(i))
+        .map(|(_, r)| r)
+        .collect())
 }
 
 /// Applies one commit result to the local state and files.
@@ -1244,6 +1301,19 @@ async fn pull<H: Host, R: Remote>(
     opts: &Options,
     report: &mut Report,
 ) -> Result<(), SyncError> {
+    if state.size_limit.is_none_or(|l| l < opts.max_file_size) {
+        // Files skipped under a smaller limit may fit now: everything is
+        // listed again from 0, known revisions skipped. First the old cursor
+        // is shown to the server, which answers 410 past its horizon: from 0
+        // it would not, and notes purged meanwhile would stay here forever.
+        if state.cursor > 0 {
+            remote
+                .changes(state.cursor, state.epoch, state.cursor)
+                .await?;
+            state.cursor = 0;
+        }
+        state.size_limit = Some(opts.max_file_size);
+    }
     // Pages are read from `pos`; the saved cursor stops before the first item
     // this device did not write (a failure, or a local edit in the way), so
     // the next run fetches it again, while later pages still arrive (review
@@ -1261,6 +1331,22 @@ async fn pull<H: Host, R: Remote>(
         for (i, item) in page.items.iter().enumerate() {
             if i >= window_end {
                 window_end = pre.fill(&page.items, i, state).await?;
+                state.planned = page
+                    .items
+                    .get(i..window_end)
+                    .unwrap_or_default()
+                    .iter()
+                    .filter(|s| {
+                        s.blob.is_some()
+                            && !s.deleted
+                            && s.size <= opts.max_file_size
+                            && state.entries.get(&s.entry).map(|k| k.revision) != Some(s.revision)
+                    })
+                    .cloned()
+                    .collect();
+                if !state.planned.is_empty() {
+                    host.save(state).await?;
+                }
             }
             let folder = item.folder || (item.deleted && state.folders.contains_key(&item.entry));
             let current = state.entries.get(&item.entry).map(|k| k.revision);
@@ -1294,6 +1380,7 @@ async fn pull<H: Host, R: Remote>(
             state.cursor = state.cursor.max(page.head_seq);
         }
         // The cursor advances once the page is applied (§6.3).
+        state.planned.clear();
         host.save(state).await?;
         if page.next.is_none() {
             return Ok(());
@@ -1463,10 +1550,13 @@ async fn apply<H: Host, R: Remote>(
                 report.deferred.push(k.path.clone());
                 return Ok(Applied::Deferred);
             }
-            state.pending = Some(Pending {
-                state: item.clone(),
-            });
-            host.save(state).await?;
+            // A conflict's head, applied during the push, is in no window.
+            if !state.planned.iter().any(|p| p.revision == item.revision) {
+                state.pending = Some(Pending {
+                    state: item.clone(),
+                });
+                host.save(state).await?;
+            }
             let meta = host.write(&item.path, &data).await?;
             if let Some(k) = known.as_ref().filter(|k| k.path != item.path)
                 && host.stat(&k.path).await?.is_some()

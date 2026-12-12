@@ -526,13 +526,6 @@ pub fn path_problem(path: &str) -> Option<String> {
     VaultPath::from_local(path).err().map(|e| e.to_string())
 }
 
-/// Whether a path under `.obsidian` syncs with these categories (§6.8): the
-/// rule the server applies, so the plugin never offers a refused file.
-#[wasm_bindgen(js_name = configSynced)]
-pub fn config_synced(path: &str, categories: Vec<String>) -> bool {
-    kura_core::config::synced(path, &categories)
-}
-
 /// Where a path under `.obsidian` lives (RFC 0010 §4.2): `vault`, `shared`,
 /// `profile`, or `null` when it does not sync; the server's rule, so each
 /// configuration pass offers only the paths of its own space.

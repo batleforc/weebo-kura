@@ -26,6 +26,10 @@ export class Controller {
   private running = false;
   private again = false;
   private quiet: number | null = null;
+  /** Replaced by another controller: it starts no run and reports nothing. */
+  private stopped = false;
+  /** A local change is not counted yet; the first run always counts. */
+  private changed = true;
   /** The user said no to a resync's deletions: not asked again until a manual sync. */
   private declined = false;
   private situation: Situation;
@@ -35,7 +39,14 @@ export class Controller {
   }
 
   private queued(): boolean {
-    return this.again;
+    return this.again && !this.stopped;
+  }
+
+  /** The settings changed and another controller takes over. */
+  stop(): void {
+    this.stopped = true;
+    if (this.quiet !== null) this.o.timers.clear(this.quiet);
+    this.quiet = null;
   }
 
   get state(): Situation {
@@ -44,7 +55,7 @@ export class Controller {
 
   private set(patch: Partial<Situation>): void {
     this.situation = { ...this.situation, ...patch, signedIn: this.o.signedIn(), role: this.o.role() };
-    this.o.onChange(this.situation);
+    if (!this.stopped) this.o.onChange(this.situation);
   }
 
   setOnline(online: boolean): void {
@@ -53,6 +64,7 @@ export class Controller {
 
   /** A file changed locally: push once edits have been quiet for 5 s. */
   touched(): void {
+    this.changed = true;
     if (this.quiet !== null) this.o.timers.clear(this.quiet);
     this.quiet = this.o.timers.set(() => {
       this.quiet = null;
@@ -62,6 +74,9 @@ export class Controller {
 
   /** Counts local changes without sending anything (the "syncing N" word). */
   async pending(): Promise<number> {
+    // It reads the whole vault, as the run that follows does.
+    if (!this.changed) return 0;
+    this.changed = false;
     try {
       const out = parseOutcome(await this.o.run(await this.o.loadState(), true, false));
       return out.report.pushed;
@@ -73,6 +88,7 @@ export class Controller {
   /** `manual`: the user asked (ribbon, command), so a pending deletion
    * question may be asked again. */
   async sync(manual = false): Promise<Report | null> {
+    if (this.stopped) return null;
     if (!this.o.signedIn()) {
       this.set({ error: null });
       return null;
@@ -100,6 +116,8 @@ export class Controller {
               this.declined = !allow;
               if (allow) continue;
             }
+            // Not sent: counted again by the next run.
+            this.changed = true;
             const error: Problem | null = isProblem(e) ? e : null;
             this.set({ syncing: false, error, online: error !== null });
           }

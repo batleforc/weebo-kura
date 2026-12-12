@@ -26,6 +26,8 @@ export interface VaultView {
   name: string;
   role: string;
   chunking: { min: number; avg: number; max: number };
+  /** The tenant's largest file in bytes; null: no limit, or an older server. */
+  maxFileSize: number | null;
   /** The `.obsidian` categories that sync (§6.8); empty: none. */
   configSync: string[];
   /** The caller's items shared by both profiles (RFC 0010 §4.1). */
@@ -152,7 +154,7 @@ export class Api {
       if (!isRecord(x) || typeof x.id !== "string" || typeof x.name !== "string" || typeof x.role !== "string" || !isRecord(x.chunking)) return [];
       const { min, avg, max } = x.chunking;
       if (typeof min !== "number" || typeof avg !== "number" || typeof max !== "number") return [];
-      return [{ id: x.id, name: x.name, role: x.role, chunking: { min, avg, max }, configSync: texts(x.configSync), configShared: texts(x.configShared), vaultPlugins: x.vaultPlugins === true }];
+      return [{ id: x.id, name: x.name, role: x.role, chunking: { min, avg, max }, maxFileSize: typeof x.maxFileSize === "number" ? x.maxFileSize : null, configSync: texts(x.configSync), configShared: texts(x.configShared), vaultPlugins: x.vaultPlugins === true }];
     });
   }
 

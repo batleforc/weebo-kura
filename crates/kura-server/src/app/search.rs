@@ -45,7 +45,8 @@ pub fn indexable(path: &str) -> bool {
 /// At most `MAX_INDEXED` bytes of text, cut on a character boundary.
 fn cut(bytes: &[u8]) -> String {
     let text = String::from_utf8_lossy(bytes.get(..MAX_INDEXED).unwrap_or(bytes));
-    text.trim_end_matches('\u{FFFD}').to_owned()
+    // PostgreSQL stores no NUL in text (a UTF-16 note is full of them).
+    text.trim_end_matches('\u{FFFD}').replace('\0', " ")
 }
 
 /// What one round did.
@@ -269,7 +270,7 @@ pub async fn search(
              FROM entry e JOIN revision r ON r.id = e.head_revision
              WHERE e.vault_id = $1 AND e.namespace = 'notes' AND NOT e.deleted AND e.path_key LIKE ANY($3)
                AND r.blob_hash IS NOT NULL -- a folder is not a note (RFC 0007)
-               AND e.path % $2
+               AND (e.path % $2 OR $2 <% e.path) -- <%: a short query in a long path
              ORDER BY score DESC LIMIT $4
          )
          SELECT DISTINCT ON (id) id, path, blob_hash, size, score

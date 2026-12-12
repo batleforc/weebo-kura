@@ -59,6 +59,9 @@ pub enum MaintenanceError {
     /// idle cutoff): a backup may be running, so no object is deleted.
     #[error("the backup lock was lost; object deletion stopped until the next pass")]
     LockLost,
+    /// Written by a newer server: the defaults could delete too early.
+    #[error("the stored retention policy cannot be read, nothing is deleted: {0}")]
+    Policy(String),
 }
 
 /// Errors unless the session `pid` still holds the shared backup lock, the
@@ -199,7 +202,7 @@ pub async fn pass(
 
 struct VaultRow {
     id: Uuid,
-    retention: Option<kura_api::spec::Retention>,
+    retention: Result<kura_api::spec::Retention, String>,
     active: bool,
     due: bool,
 }
@@ -219,7 +222,8 @@ async fn run_pass(
             .map(|r| {
                 Ok(VaultRow {
                     id: r.try_get("vault_id")?,
-                    retention: serde_json::from_value(r.try_get("retention")?).ok(),
+                    retention: serde_json::from_value(r.try_get("retention")?)
+                        .map_err(|e| e.to_string()),
                     active: r.try_get("active")?,
                     due: r.try_get("due")?,
                 })
@@ -303,7 +307,10 @@ async fn one_vault(
     if !v.active {
         return Ok(());
     }
-    let ret = v.retention.clone().unwrap_or_default();
+    let ret = v
+        .retention
+        .as_ref()
+        .map_err(|e| MaintenanceError::Policy(e.clone()))?;
     let hours = |d: kura_api::Duration| format!("{} hours", d.hours().min(MAX_HOURS));
     let age = ret.max_revision_age.map(hours);
     let per_entry = ret

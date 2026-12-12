@@ -2850,7 +2850,7 @@
             }
           },
           "400": {
-            "description": "The revision is a deletion",
+            "description": "The revision holds no content: a deletion, or a folder",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5339,6 +5339,15 @@
           "managedBy": {
             "type": "string",
             "description": "`config` (read-only here) or `api`."
+          },
+          "maxFileSize": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "The tenant's `maxFileSize` in bytes: a client keeps larger files on\nits device. Absent: no limit.",
+            "minimum": 0
           },
           "name": {
             "type": "string"

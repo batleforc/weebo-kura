@@ -15,8 +15,13 @@ pub type Socket =
 
 pub const CLIENT: &str = concat!("kura-cli/", env!("CARGO_PKG_VERSION"));
 
+/// A call carrying content, whole: 4 MiB at 14 KB/s. The client's 30 s would
+/// cut a slow link in the middle of the same batch, every time.
+const TRANSFER: Duration = Duration::from_secs(300);
+
 pub fn http() -> Result<reqwest::Client, RemoteError> {
     reqwest::Client::builder()
+        .connect_timeout(Duration::from_secs(10))
         .timeout(Duration::from_secs(30))
         .user_agent(CLIENT)
         .build()
@@ -199,6 +204,9 @@ pub struct VaultView {
     pub name: String,
     pub role: String,
     pub chunking: Chunking,
+    /// The tenant's `maxFileSize` in bytes; absent: no limit, or an older server.
+    #[serde(default)]
+    pub max_file_size: Option<u64>,
     /// The `.obsidian` categories that sync (§6.8); empty: none.
     #[serde(default)]
     pub config_sync: Vec<String>,
@@ -301,6 +309,9 @@ impl Api {
         let Some(rn) = &self.renew else {
             return Err(signed_out("no refresh token".into()));
         };
+        let _lock = crate::config::lock_credentials(&rn.home)
+            .await
+            .map_err(signed_out)?;
         let refresh = crate::config::refresh_token(&rn.home)
             .map_err(signed_out)?
             .ok_or_else(|| signed_out("no refresh token".into()))?;
@@ -554,6 +565,7 @@ impl Api {
                 &format!("/vaults/{vault}/config/plugins/{}", p.id),
             )
             .query(&[("target", "vault")])
+            .timeout(TRANSFER)
             .json(&body);
         self.json(r).await
     }
@@ -571,6 +583,11 @@ impl VaultRemote<'_> {
     fn req(&self, method: reqwest::Method, path: &str) -> reqwest::RequestBuilder {
         self.api
             .req(method, &format!("/vaults/{}{path}", self.vault))
+    }
+
+    /// A request that carries chunks or manifests, either way.
+    fn transfer(&self, method: reqwest::Method, path: &str) -> reqwest::RequestBuilder {
+        self.req(method, path).timeout(TRANSFER)
     }
 }
 
@@ -604,7 +621,7 @@ impl Remote for VaultRemote<'_> {
 
     async fn put_chunk(&self, hash: &ChunkHash, data: &[u8]) -> Result<(), RemoteError> {
         let r = self
-            .req(reqwest::Method::PUT, &format!("/chunks/{hash}"))
+            .transfer(reqwest::Method::PUT, &format!("/chunks/{hash}"))
             .header("content-type", "application/octet-stream")
             .body(data.to_vec());
         self.api.exchange(r).await.map(drop)
@@ -613,7 +630,7 @@ impl Remote for VaultRemote<'_> {
     async fn get_chunk(&self, hash: &ChunkHash) -> Result<Vec<u8>, RemoteError> {
         let r = self
             .api
-            .exchange(self.req(reqwest::Method::GET, &format!("/chunks/{hash}")))
+            .exchange(self.transfer(reqwest::Method::GET, &format!("/chunks/{hash}")))
             .await?;
         body(r, MAX_CHUNK).await
     }
@@ -625,7 +642,7 @@ impl Remote for VaultRemote<'_> {
         chunks: &[ChunkHash],
     ) -> Result<(), RemoteError> {
         let r = self
-            .req(reqwest::Method::PUT, &format!("/blobs/{hash}"))
+            .transfer(reqwest::Method::PUT, &format!("/blobs/{hash}"))
             .json(&json!({ "size": size, "chunks": chunks }));
         self.api.exchange(r).await.map(drop)
     }
@@ -638,7 +655,7 @@ impl Remote for VaultRemote<'_> {
         }
         let m: Manifest = self
             .api
-            .json(self.req(reqwest::Method::GET, &format!("/blobs/{hash}")))
+            .json(self.transfer(reqwest::Method::GET, &format!("/blobs/{hash}")))
             .await?;
         Ok((m.size, m.chunks))
     }
@@ -658,7 +675,7 @@ impl Remote for VaultRemote<'_> {
             manifests: Vec<Manifest>,
         }
         let r = self
-            .req(reqwest::Method::POST, "/blobs/batch")
+            .transfer(reqwest::Method::POST, "/blobs/batch")
             .json(&json!({ "blobs": hashes }));
         Ok(newer(self.api.json::<Batch>(r).await)?.map(|b| {
             b.manifests
@@ -673,7 +690,7 @@ impl Remote for VaultRemote<'_> {
         hashes: &[ChunkHash],
     ) -> Result<Option<Vec<u8>>, RemoteError> {
         let r = self
-            .req(reqwest::Method::POST, "/chunks/batch")
+            .transfer(reqwest::Method::POST, "/chunks/batch")
             .json(&json!({ "chunks": hashes }));
         match newer(self.api.exchange(r).await)? {
             Some(r) => body(r, MAX_RECORDS).await.map(Some),
@@ -683,7 +700,7 @@ impl Remote for VaultRemote<'_> {
 
     async fn put_chunks(&self, records: &[u8]) -> Result<bool, RemoteError> {
         let r = self
-            .req(reqwest::Method::POST, "/chunks/upload")
+            .transfer(reqwest::Method::POST, "/chunks/upload")
             .header("content-type", "application/octet-stream")
             .body(records.to_vec());
         Ok(newer(self.api.exchange(r).await)?.is_some())
@@ -698,7 +715,7 @@ impl Remote for VaultRemote<'_> {
             .map(|(hash, size, chunks)| json!({ "hash": hash, "size": size, "chunks": chunks }))
             .collect();
         let r = self
-            .req(reqwest::Method::POST, "/blobs/upload")
+            .transfer(reqwest::Method::POST, "/blobs/upload")
             .json(&json!({ "manifests": manifests }));
         Ok(newer(self.api.exchange(r).await)?.is_some())
     }
@@ -944,6 +961,28 @@ mod tests {
         };
         let answer = exchange(client.get(&url)).await;
         assert_eq!(answer.map(|r| r.status().as_u16()).ok(), Some(200));
+    }
+
+    /// Review 2026-12-12 #4: content gets the time a slow link needs.
+    #[test]
+    fn content_is_given_more_time_than_the_other_calls() {
+        let Ok(http) = http() else {
+            panic!("an HTTP client");
+        };
+        let api = Api {
+            http,
+            server: "http://localhost".into(),
+            token: Token::new("t".into()),
+            device: None,
+            renew: None,
+        };
+        let v = api.vault(Uuid::nil());
+        let time = |r: reqwest::RequestBuilder| r.build().ok().and_then(|r| r.timeout().copied());
+        assert_eq!(
+            time(v.transfer(reqwest::Method::POST, "/chunks/upload")),
+            Some(TRANSFER)
+        );
+        assert_eq!(time(v.req(reqwest::Method::POST, "/commits")), None);
     }
 
     /// RFC 0002 decision 2: a `405` (an older server's answer to the batch

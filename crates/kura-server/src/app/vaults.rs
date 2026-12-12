@@ -34,6 +34,10 @@ pub struct Vault {
     pub managed_by: String,
     /// FastCDC parameters in bytes; clients never use a compiled-in value (§6.4).
     pub chunking: ChunkingView,
+    /// The tenant's `maxFileSize` in bytes: a client keeps larger files on
+    /// its device. Absent: no limit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_file_size: Option<u64>,
     /// Send back with `changes?since=` (§6.3).
     pub epoch: Uuid,
     pub head_seq: u64,
@@ -75,8 +79,8 @@ pub struct ChunkingView {
     pub max: u64,
 }
 
-impl From<&VaultAccess> for Vault {
-    fn from(a: &VaultAccess) -> Self {
+impl Vault {
+    fn new(snap: &Snapshot, a: &VaultAccess) -> Self {
         Self {
             id: a.vault,
             tenant: a.tenant_slug.clone(),
@@ -89,6 +93,12 @@ impl From<&VaultAccess> for Vault {
                 avg: a.chunking.avg.bytes(),
                 max: a.chunking.max.bytes(),
             },
+            max_file_size: snap
+                .config
+                .tenants
+                .get(a.tenant_slug.as_str())
+                .and_then(|t| t.doc.spec.quota.max_file_size)
+                .map(kura_api::Quantity::bytes),
             epoch: a.epoch,
             config_sync: super::space::categories(a),
             config_shared: Vec::new(),
@@ -239,7 +249,7 @@ pub async fn list_vaults(
                     .map(|a| Vault {
                         scopes: Some(k.rules.clone()),
                         token_name: Some(k.name.clone()),
-                        ..Vault::from(a)
+                        ..Vault::new(&snap, a)
                     })
                     .collect(),
             ));
@@ -290,7 +300,7 @@ pub async fn list_vaults(
                 groups,
                 updated_at: updated.get(&a.vault).cloned(),
                 config_shared,
-                ..Vault::from(&a)
+                ..Vault::new(&snap, &a)
             });
         }
     }
@@ -407,7 +417,7 @@ pub async fn create_vault(
     let access = authz::vault_access_in(&state.db, &snap, p, membership.tenant, id)
         .await?
         .ok_or(ApiError::of(ProblemType::NotFound))?;
-    Ok((StatusCode::CREATED, Json(Vault::from(&access))))
+    Ok((StatusCode::CREATED, Json(Vault::new(&snap, &access))))
 }
 
 /// Manager of the vault, or admin of its tenant.

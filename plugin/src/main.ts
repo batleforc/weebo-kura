@@ -374,6 +374,7 @@ export default class KuraPlugin extends Plugin {
   async start(): Promise<void> {
     this.notifier?.stop();
     this.notifier = null;
+    this.controller?.stop();
     if (!this.secretsAvailable()) {
       new Notice(t("n.needsObsidian"));
       return;
@@ -413,7 +414,7 @@ export default class KuraPlugin extends Plugin {
         if (vault === null) throw new Error("this vault is not visible to you");
         const c = vault.chunking;
         // The notes sync their folders too (RFC 0007); syncConfig builds its own options.
-        const base = { device: s.device, vault: s.vault, ...c, maxFileSize: s.maxFileMiB * 1024 * 1024, dryRun, allowDeletions, folders: true };
+        const base = { device: s.device, vault: s.vault, ...c, maxFileSize: Math.min(s.maxFileMiB * 1024 * 1024, vault.maxFileSize ?? Infinity), dryRun, allowDeletions, folders: true };
         const options = JSON.stringify(base);
         const notes = await core.sync(host, api.remote(s.vault), state, options);
         // RFC 0006 phase 3: the console shows what this run left undone; a
@@ -804,6 +805,7 @@ export default class KuraPlugin extends Plugin {
   forgetDevice(): void {
     this.notifier?.stop();
     this.notifier = null;
+    this.controller?.stop();
     this.controller = null;
     this.config.device = "";
   }

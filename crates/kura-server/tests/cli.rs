@@ -365,6 +365,12 @@ async fn watch_pulls_on_notification_and_pushes_when_quiet() {
             .map_err(|f| f.1)
     });
     tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+    // Another command attaches a vault meanwhile (review 2026-12-12 #3).
+    let config = || kura_cli::config::Config::load(&b.home).unwrap().unwrap();
+    let mut attached = config();
+    let other = attached.vaults["knowledge"].clone();
+    attached.vaults.insert("other".into(), other);
+    attached.save(&b.home).unwrap();
     std::fs::write(fa.join("from-a.md"), "hello b\n").unwrap();
     let pushed = tokio::time::Instant::now();
     assert_eq!(code(commands::sync_cmd(&a, None, false, false).await), 0);
@@ -393,6 +399,7 @@ async fn watch_pulls_on_notification_and_pushes_when_quiet() {
         .expect("b's edit was pushed by watch");
     stop.cancel();
     assert_eq!(watcher.await.unwrap(), Ok(0));
+    assert!(config().vaults.contains_key("other"), "kept by the watch");
 }
 
 /// §6.P observation 6 and §14 "horizon and full resync": a device away past

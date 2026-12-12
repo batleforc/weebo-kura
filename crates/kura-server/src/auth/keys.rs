@@ -106,6 +106,19 @@ impl KeySource {
 struct Cache {
     keys: HashMap<String, DecodingKey>,
     last_fetch: Option<Instant>,
+    /// A set was read once, from the provider or the database. Before that,
+    /// no token can be judged: the caller is told to come back, not that its
+    /// token is invalid.
+    loaded: bool,
+}
+
+impl Cache {
+    fn lookup(&self, kid: &str) -> Result<Option<DecodingKey>, AuthError> {
+        if !self.loaded {
+            return Err(AuthError::Provider("no signing key read yet".into()));
+        }
+        Ok(self.keys.get(kid).cloned())
+    }
 }
 
 pub struct Keys {
@@ -136,6 +149,7 @@ impl Keys {
             cache: tokio::sync::Mutex::new(Cache {
                 keys: HashMap::new(),
                 last_fetch: None,
+                loaded: false,
             }),
             fetches: AtomicUsize::new(0),
         }
@@ -155,7 +169,9 @@ impl Keys {
         };
         let keys = decode_set(&set);
         let n = keys.len();
-        self.cache.lock().await.keys.extend(keys);
+        let mut cache = self.cache.lock().await;
+        cache.keys.extend(keys);
+        cache.loaded |= n > 0;
         Ok(n)
     }
 
@@ -180,7 +196,8 @@ impl Keys {
             .last_fetch
             .is_some_and(|t| t.elapsed() < REFETCH_INTERVAL)
         {
-            return Ok(None);
+            // Not `None` outright: the set may have never been read.
+            return cache.lookup(kid);
         }
         // Marked before the fetch, and the lock released during it: other
         // callers keep verifying with the cached keys instead of waiting up to
@@ -192,6 +209,7 @@ impl Keys {
         match fetched {
             Ok((set, raw)) => {
                 cache.keys = decode_set(&set);
+                cache.loaded = true;
                 drop(cache);
                 if let Some(pool) = &self.pool {
                     // Best effort: verification works from memory either way.
@@ -210,7 +228,7 @@ impl Keys {
                 tracing::warn!(error = %e, "JWKS refetch failed");
             }
         }
-        Ok(self.cache.lock().await.keys.get(kid).cloned())
+        self.cache.lock().await.lookup(kid)
     }
 
     /// A GET to the provider, with the source's bearer when it has one.

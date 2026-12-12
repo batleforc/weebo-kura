@@ -40,7 +40,7 @@ function device(server: SpacedServer, id: string, role = "editor") {
   const consent = emptyConsent();
   const asked: string[] = [];
   const answers: { plugin: boolean; vaultPlugin: boolean | "never"; update: "use" | "later" | "never" } = { plugin: true, vaultPlugin: true, update: "use" };
-  const vault: VaultView = { id: VAULT, name: "notes", role, chunking: { min: 64, avg: 256, max: 1024 }, configSync: ALL, configShared: [], vaultPlugins: true };
+  const vault: VaultView = { id: VAULT, name: "notes", role, chunking: { min: 64, avg: 256, max: 1024 }, maxFileSize: null, configSync: ALL, configShared: [], vaultPlugins: true };
   const api = new Api({ server: "https://kura.test", token: () => Promise.resolve("t"), device: () => id, fetch: server.fetch, sleep: () => Promise.resolve() });
   const run: ConfigRun = {
     core,

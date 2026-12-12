@@ -1835,7 +1835,7 @@ pub struct RevisionsQuery {
         (status = 200, description = "The entry's new head", body = OpResult),
         (status = 403, description = "Below editor; configuration from the console's device; or another profile's configuration (RFC 0008)", body = Problem, content_type = "application/problem+json"),
         (status = 404, description = "No such vault, entry or revision", body = Problem, content_type = "application/problem+json"),
-        (status = 400, description = "The revision is a deletion", body = Problem, content_type = "application/problem+json"),
+        (status = 400, description = "The revision holds no content: a deletion, or a folder", body = Problem, content_type = "application/problem+json"),
     ),
     security(("bearer_token" = [])),
 )]
@@ -1903,7 +1903,7 @@ pub async fn restore_revision(
     let blob = hash_of(rev.try_get("blob_hash")?)?.ok_or_else(|| {
         ApiError::with_detail(
             ProblemType::InvalidRequest,
-            "this revision is a deletion; restore the revision before it",
+            "this revision holds no content (a deletion, or a folder); restore one that does",
         )
     })?;
     // A deleted entry comes back where it was; a live one stays where it is.
