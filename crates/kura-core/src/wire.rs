@@ -243,6 +243,10 @@ pub struct Author {
     /// `device` or `key`.
     pub kind: String,
     pub name: String,
+    /// The device's owner by name; absent for a key, and when their identity
+    /// provider gave none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub person: Option<String>,
 }
 
 /// An entry's history, newest first.

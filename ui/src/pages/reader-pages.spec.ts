@@ -20,6 +20,7 @@ vi.mock("@/api/generated/sdk.gen", () => ({
   })),
   getEntries: vi.fn(),
   getRevisions: vi.fn(),
+  restoreRevision: vi.fn(),
   search: vi.fn(),
   registerDevice: vi.fn(async () => ({ data: { id: "dev" } })),
 }));
@@ -221,6 +222,31 @@ describe("browse and read", () => {
         "does not exist, or is not shared with you",
       );
     }
+  });
+
+  it("draws a canvas in a scrolling frame, and offers a broken one as a download", async () => {
+    vi.mocked(sdk.getEntries).mockResolvedValue({
+      data: {
+        items: [
+          entry("Sessions/act.canvas", "act"),
+          entry("Sessions/bad.canvas", "bad"),
+        ],
+        epoch: "e",
+        headSeq: 1,
+      },
+    } as never);
+    contentServer({
+      "b-act":
+        '{"nodes":[{"id":"a","type":"text","text":"The inn","x":0,"y":0,"width":9,"height":9}]}',
+      "b-bad": "{",
+    });
+    const at = (id: string) =>
+      mountAt(BrowsePage, `/vaults/v1/notes/${id}`, "/vaults/:v/notes/:entry");
+    const frame = (await at("act")).wrapper.find("[data-test=note-frame]");
+    expect(frame.attributes("srcdoc")).toContain("<p>The inn</p>");
+    expect(frame.classes()).toContain("h-[80vh]");
+    const { wrapper } = await at("bad");
+    expect(wrapper.find("a[download]").exists()).toBe(true);
   });
 
   it("offers a file that is not Markdown as a download, and follows only listed links", async () => {
@@ -607,6 +633,133 @@ describe("history", () => {
     const hidden = panel("x");
     await flushPromises();
     expect(hidden.find("[data-test=not-found]").exists()).toBe(true);
+  });
+});
+
+describe("going back", () => {
+  const HOUR = 3_600_000;
+  const revision = (id: string, hours: number, more: object = {}) => ({
+    revision: `r-${id}`,
+    path: "Sessions/s12.md",
+    createdAt: new Date(Date.now() - hours * HOUR).toISOString(),
+    deleted: false,
+    size: 5,
+    seq: 1,
+    blob: `b-${id}`,
+    author: { kind: "device", name: "laptop", person: "Alice" },
+    ...more,
+  });
+  async function open(role: string, items: object[], path = "Sessions/s12.md") {
+    vi.mocked(sdk.listVaults).mockResolvedValue({
+      data: [{ id: "v1", name: "campaign", tenant: "jdr", role }],
+    } as never);
+    vi.mocked(sdk.getRevisions).mockResolvedValue({ data: { items } } as never);
+    vi.mocked(sdk.getEntries).mockResolvedValue({
+      data: { items: [entry(path, "new")], epoch: "e", headSeq: 1 },
+    } as never);
+    contentServer({
+      "b-new": "new text",
+      "b-mid": "mid text",
+      "b-old": "old text",
+    });
+    const { wrapper } = await mountAt(
+      BrowsePage,
+      "/vaults/v1/notes/new/history",
+      "/vaults/:v/notes/:entry/history",
+    );
+    return wrapper;
+  }
+  const frame = (w: Awaited<ReturnType<typeof open>>) =>
+    w.find("[data-test=note-frame]").attributes("srcdoc");
+
+  it("shows the version of 24 hours ago and who wrote it, and restores it for an editor", async () => {
+    const w = await open("editor", [
+      revision("new", 1),
+      revision("mid", 30),
+      revision("old", 60),
+    ]);
+    expect(w.find("[data-test=history]").text()).toContain("Alice (laptop)");
+    expect(w.find("[data-test=last-edit]").text()).toContain("Alice (laptop)");
+    await w.find("[data-test=day-ago] button").trigger("click");
+    await flushPromises();
+    expect(frame(w)).toContain("mid text");
+
+    vi.mocked(sdk.restoreRevision).mockRejectedValueOnce(
+      refusal(403, "insufficient_role"),
+    );
+    await w.find("[data-test=restore]").trigger("click");
+    await flushPromises();
+    expect(w.find("[data-test=past] [role=alert]").text()).toContain("role");
+
+    vi.mocked(sdk.restoreRevision).mockResolvedValueOnce({} as never);
+    vi.mocked(sdk.getEntries).mockResolvedValue({
+      data: {
+        items: [
+          { ...entry("Sessions/s12.md", "new", "b-mid"), revision: "r9" },
+        ],
+        epoch: "e",
+        headSeq: 2,
+      },
+    } as never);
+    vi.mocked(sdk.getRevisions).mockClear();
+    await w.find("[data-test=restore]").trigger("click");
+    await flushPromises();
+    await flushPromises();
+    expect(sdk.restoreRevision).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        path: { v: "v1", e: "new" },
+        body: { revision: "r-mid" },
+      }),
+    );
+    expect(w.find("[data-test=past]").exists()).toBe(false);
+    expect(w.find("[data-test=restored]").exists()).toBe(true);
+    expect(frame(w)).toContain("mid text");
+    // The last edit, and the list again: there is a newer revision.
+    expect(sdk.getRevisions).toHaveBeenCalledTimes(2);
+    w.unmount();
+  });
+
+  it("offers a viewer no restore, and says when nothing changed or nothing is that old", async () => {
+    const w = await open("viewer", [revision("new", 30), revision("old", 60)]);
+    expect(w.find("[data-test=day-ago]").text()).toBe(
+      "No change in the last 24 hours.",
+    );
+    await w.findAll("[data-test=history] li button")[1]?.trigger("click");
+    await flushPromises();
+    expect(frame(w)).toContain("old text");
+    expect(w.find("[data-test=restore]").exists()).toBe(false);
+    w.unmount();
+    for (const items of [
+      [revision("new", 1)],
+      [revision("new", 1), revision("old", 30, { deleted: true })],
+    ]) {
+      const young = await open("viewer", items);
+      expect(young.find("[data-test=day-ago]").text()).toBe(
+        "No version from 24 hours ago.",
+      );
+      young.unmount();
+    }
+  });
+
+  it("restores a file it cannot show", async () => {
+    const path = "Sessions/map.png";
+    vi.stubGlobal(
+      "URL",
+      Object.assign(URL, {
+        createObjectURL: () => "blob:x",
+        revokeObjectURL: () => undefined,
+      }),
+    );
+    const w = await open(
+      "manager",
+      [revision("new", 1, { path }), revision("old", 30, { path })],
+      path,
+    );
+    await w.find("[data-test=day-ago] button").trigger("click");
+    await flushPromises();
+    expect(w.text()).toContain("cannot be shown here");
+    expect(w.find("[data-test=restore]").exists()).toBe(true);
+    w.unmount();
   });
 });
 

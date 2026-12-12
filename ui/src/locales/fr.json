@@ -93,6 +93,13 @@
     "invalid_request": "Cette adresse ou cette requête n'est pas valide : vérifiez le lien."
   },
   "reader": {
+    "byPerson": "{person} ({device})",
+    "dayAgo": "Il y a 24 heures",
+    "sameDayAgo": "Aucun changement ces dernières 24 heures.",
+    "noDayAgo": "Aucune version d'il y a 24 heures.",
+    "restore": "Restaurer cette version",
+    "restored": "La version du {date} est de nouveau la version actuelle. Celle qu'elle remplace reste dans l'historique.",
+    "actualSize": "Taille réelle",
     "breadcrumb": "Où vous êtes",
     "search": "Rechercher",
     "folders": "Dossiers partagés",
@@ -119,7 +126,7 @@
     "cut": "Ce coffre compte plus de {n} entrées : les dossiers n'affichent que les {n} premières. La recherche trouve les autres.",
     "unavailable": "Kura ne répond pas (503). Nouvel essai dans 30 s…",
     "close": "Fermer",
-    "notShown": "non affichée ici",
+    "notShown": "Cette version ne peut pas être affichée ici.",
     "find": "Trouver une note",
     "findHint": "Nom ou texte…",
     "byName": "Par nom",

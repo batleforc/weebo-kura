@@ -11,7 +11,12 @@ import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 import { theme } from "@/prefs";
 
-const props = defineProps<{ document: string; title: string }>();
+const props = defineProps<{
+  document: string;
+  title: string;
+  /** A canvas: a window it scrolls in, both ways, not its whole height. */
+  board?: boolean;
+}>();
 const emit = defineEmits<{ link: [href: string] }>();
 const frame = ref<HTMLIFrameElement | null>(null);
 const height = ref(200);
@@ -61,8 +66,8 @@ defineExpose({ onMessage, height });
     sandbox="allow-scripts"
     referrerpolicy="no-referrer"
     class="w-full border-0 transition-opacity duration-150 motion-reduce:transition-none"
-    :class="ready ? 'opacity-100' : 'opacity-0'"
-    :style="{ height: `${height}px` }"
+    :class="[ready ? 'opacity-100' : 'opacity-0', { 'h-[80vh]': props.board }]"
+    :style="props.board ? undefined : { height: `${height}px` }"
     data-test="note-frame"
     @load="ready = true"
   />

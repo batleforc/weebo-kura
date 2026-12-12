@@ -372,6 +372,31 @@ async fn history_and_restore() {
     assert_eq!(st, StatusCode::NOT_FOUND);
 }
 
+/// RFC 0005 §4.5: history names the person beside their device, when their
+/// identity provider gave a name, and never their subject.
+#[tokio::test]
+async fn history_names_the_person_beside_the_device() {
+    let Some(mut s) = setup(module_path!()).await else {
+        return;
+    };
+    let a = eid();
+    let first = s.put(&a, "a.md", "one", None).await;
+    s.tok =
+        s.e.key
+            .token_named("h4sh3d-sub", &["maxime-members"], "Bob Martin");
+    s.d = s.e.register(&s.tok, "laptop").await;
+    s.put(&a, "a.md", "two", first["revision"].as_str()).await;
+    let revs = s.revisions(&a).await;
+    assert_eq!(
+        revs[0]["author"],
+        json!({ "kind": "device", "name": "laptop", "person": "Bob Martin" })
+    );
+    assert_eq!(
+        revs[1]["author"],
+        json!({ "kind": "device", "name": "desk" })
+    );
+}
+
 /// A pass from 0 crosses the horizon page by page: its later pages carry
 /// `start=0` and are served; only a pass that began below the horizon is 410
 /// (found when a 10,000-note vault with purged deletions would not attach).

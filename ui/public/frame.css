@@ -159,3 +159,76 @@ th {
   color: var(--ink-dim);
   border-bottom-style: solid;
 }
+
+/* A canvas (reader/canvas.ts): `color` carries a card's or an edge's tint. */
+.canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  color: var(--ink-dim);
+}
+.actual {
+  position: sticky;
+  top: 0;
+  left: 0;
+  display: inline-block;
+  padding: 0.25em 0.5em;
+  background: var(--ground);
+}
+.actual:has(:checked) + .canvas {
+  max-width: none;
+}
+.canvas rect {
+  fill: var(--raised);
+  stroke: currentColor;
+}
+.canvas .group rect {
+  fill: currentColor;
+  fill-opacity: 0.06;
+}
+.canvas text {
+  fill: var(--ink);
+  stroke: var(--ground);
+  stroke-width: 6px;
+  paint-order: stroke;
+}
+.edge {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2px;
+}
+.arrow {
+  fill: currentColor;
+}
+.card {
+  box-sizing: border-box;
+  height: 100%;
+  overflow: auto;
+  padding: 0.75em 1em;
+  color: var(--ink);
+}
+.card > :first-child {
+  margin-top: 0;
+}
+.card > :last-child {
+  margin-bottom: 0;
+}
+/* Obsidian's six presets, at a lightness that shows on both grounds. */
+.c1 {
+  color: oklch(0.62 0.2 25);
+}
+.c2 {
+  color: oklch(0.62 0.15 55);
+}
+.c3 {
+  color: oklch(0.62 0.13 95);
+}
+.c4 {
+  color: oklch(0.62 0.16 145);
+}
+.c5 {
+  color: oklch(0.62 0.11 205);
+}
+.c6 {
+  color: oklch(0.62 0.18 300);
+}
