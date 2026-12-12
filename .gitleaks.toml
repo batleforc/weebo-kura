@@ -8,3 +8,10 @@ useDefault = true
 description = "Spectral OWASP rule names"
 regexTarget = "match"
 regexes = ['''api\d+:2023-[a-z-]+''']
+
+[[allowlists]]
+description = "Names of RFC headings in the graphify index (`docs_rfc_rfc0009_..._kura_api`)"
+condition = "AND"
+paths = ['''^graphify-out/''']
+regexTarget = "secret"
+regexes = ['''^docs_rfc_rfc\d{4}_[a-z0-9_]+$''']
