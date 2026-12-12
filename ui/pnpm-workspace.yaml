@@ -6,6 +6,9 @@ overrides:
   # CPU on YAML merge keys and !!omap; fixed in 4.3.2.
   js-yaml: ">=4.3.2"
   # Dev only, through @vue/test-utils > js-beautify: ReDoS (minimatch, fixed in
-  # 11.0.1) and an AbortSignal bypass (glob, fixed in 14.0.2).
-  minimatch: ">=11.0.1"
+  # 11.0.1; another flaw in 11.0.10) and an AbortSignal bypass (glob, fixed in 14.0.2).
+  minimatch: ">=11.0.10"
   glob: ">=14.0.2"
+  # Dev only: command injection on Windows (GHSA-ghv9-86vm-4v8m and two more);
+  # fixed in 7.1.1.
+  cross-spawn: ">=7.1.1 <8"

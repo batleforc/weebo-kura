@@ -1751,19 +1751,19 @@ pub async fn get_revisions(
     .fetch_all(&mut *tx)
     .await?;
     let ids: Vec<Uuid> = rows.iter().filter_map(|r| r.try_get("id").ok()).collect();
-    let authors: HashMap<Uuid, kura_core::wire::Author> = sqlx::query_as::<
-        _,
-        (Uuid, String, Option<String>),
-    >(
-        "SELECT id, kind, name FROM kura_revision_authors($1, $2)",
-    )
-    .bind(v)
-    .bind(&ids)
-    .fetch_all(&mut *tx)
-    .await?
-    .into_iter()
-    .filter_map(|(id, kind, name)| name.map(|name| (id, kura_core::wire::Author { kind, name })))
-    .collect();
+    let authors: HashMap<Uuid, kura_core::wire::Author> =
+        sqlx::query_as::<_, (Uuid, String, Option<String>, Option<String>)>(
+            "SELECT id, kind, name, person FROM kura_revision_authors($1, $2)",
+        )
+        .bind(v)
+        .bind(&ids)
+        .fetch_all(&mut *tx)
+        .await?
+        .into_iter()
+        .filter_map(|(id, kind, name, person)| {
+            name.map(|name| (id, kura_core::wire::Author { kind, name, person }))
+        })
+        .collect();
     tx.commit().await?;
     // The page ends at its last row read, visible or not.
     let page = usize::try_from(REVISIONS_PAGE).unwrap_or(usize::MAX);
@@ -1833,9 +1833,9 @@ pub struct RevisionsQuery {
     request_body = RestoreRequest,
     responses(
         (status = 200, description = "The entry's new head", body = OpResult),
-        (status = 403, description = "Below editor; the console's device; or another profile's configuration (RFC 0008)", body = Problem, content_type = "application/problem+json"),
+        (status = 403, description = "Below editor; configuration from the console's device; or another profile's configuration (RFC 0008)", body = Problem, content_type = "application/problem+json"),
         (status = 404, description = "No such vault, entry or revision", body = Problem, content_type = "application/problem+json"),
-        (status = 400, description = "The revision is a deletion", body = Problem, content_type = "application/problem+json"),
+        (status = 400, description = "The revision holds no content: a deletion, or a folder", body = Problem, content_type = "application/problem+json"),
     ),
     security(("bearer_token" = [])),
 )]
@@ -1848,10 +1848,6 @@ pub async fn restore_revision(
     let snap = state
         .snapshot()
         .ok_or(ApiError::of(ProblemType::Unavailable))?;
-    // The console writes no content (RFC 0008 §5.1).
-    if caller.is_web() {
-        return Err(super::reader::console_writes_nothing());
-    }
     let p = &caller.caller.principal;
     let a = authz::require_role(&state.db, &snap, p, v, VaultRole::Editor).await?;
     let entry = EntryId::from_uuid(e).ok_or(ApiError::of(ProblemType::NotFound))?;
@@ -1865,6 +1861,11 @@ pub async fn restore_revision(
             .fetch_optional(&mut *tx)
             .await?
             .ok_or(ApiError::of(ProblemType::NotFound))?;
+    // The console restores a note, whose bytes it can read already, and writes
+    // nothing else (RFC 0008 §5.1, amended 2026-12-12).
+    if caller.is_web() && namespace != "notes" {
+        return Err(super::reader::console_writes_nothing());
+    }
     // A device rewrites its own profile's configuration only (RFC 0008
     // §4.3), its owner's shared copy, and the vault's plugins if it manages
     // the vault (RFC 0010 §6.2).
@@ -1902,7 +1903,7 @@ pub async fn restore_revision(
     let blob = hash_of(rev.try_get("blob_hash")?)?.ok_or_else(|| {
         ApiError::with_detail(
             ProblemType::InvalidRequest,
-            "this revision is a deletion; restore the revision before it",
+            "this revision holds no content (a deletion, or a folder); restore one that does",
         )
     })?;
     // A deleted entry comes back where it was; a live one stays where it is.

@@ -88,6 +88,15 @@ impl Notifier {
             .contains(&(tenant, kind.to_owned()))
     }
 
+    /// Whether any tenant listens to this type (cached, 30 s).
+    fn anyone(&self, kind: &str) -> bool {
+        self.subscriptions
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .iter()
+            .any(|(_, k)| k == kind)
+    }
+
     /// Re-reads the (tenant, type) pairs with an enabled rule.
     pub async fn refresh(&self, pool: &sqlx::PgPool) -> Result<(), sqlx::Error> {
         let rows: Vec<(Uuid, String)> =
@@ -509,6 +518,10 @@ async fn settle(
 /// `quota.high` once per crossing of 90% of the quota (§4.2), for tenants a
 /// rule listens to it in; the flag is in the database, so one replica wins.
 async fn quota_check(state: &SharedState, n: &Notifier) -> Result<(), ApiError> {
+    // The storage sum reads every chunk row: not for nobody.
+    if !n.anyone("quota.high") {
+        return Ok(());
+    }
     let Some(snapshot) = state.snapshot() else {
         return Ok(());
     };
@@ -637,9 +650,7 @@ async fn token_expiring(
 
 /// Events, and their deliveries, older than 7 days (§9), on or off.
 pub async fn purge(pool: &sqlx::PgPool) -> Result<i64, sqlx::Error> {
-    let purged: i64 = sqlx::query_scalar("SELECT kura_notification_purge()")
-        .fetch_one(pool)
-        .await?;
+    let purged = crate::app::devices::purge_all(pool, "SELECT kura_notification_purge()").await?;
     if purged > 0 {
         tracing::info!(purged, "old notification events purged");
     }

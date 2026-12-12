@@ -1,5 +1,7 @@
 //! `/v1/vaults/{v}/chunks` and `/v1/vaults/{v}/blobs` (RFC 0001 §4.4, §6.4).
 
+use std::collections::HashMap;
+
 use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::{HeaderValue, StatusCode, header};
@@ -609,16 +611,17 @@ async fn record_blob(
     .bind(&raw)
     .fetch_all(&mut **tx)
     .await?;
+    let sizes = rows
+        .iter()
+        .map(|r| Ok((r.try_get("hash")?, r.try_get("size")?)))
+        .collect::<Result<HashMap<Vec<u8>, i32>, sqlx::Error>>()?;
     let mut total: i64 = 0;
     for h in &raw {
-        let row = rows
-            .iter()
-            .find(|r| r.try_get::<Vec<u8>, _>("hash").is_ok_and(|x| &x == h))
-            .ok_or(ApiError::with_detail(
-                ProblemType::HashMismatch,
-                "a chunk of the manifest is not stored",
-            ))?;
-        total = total.saturating_add(i64::from(row.try_get::<i32, _>("size")?));
+        let size = sizes.get(h).ok_or(ApiError::with_detail(
+            ProblemType::HashMismatch,
+            "a chunk of the manifest is not stored",
+        ))?;
+        total = total.saturating_add(i64::from(*size));
     }
     if total != size {
         return Err(ApiError::with_detail(

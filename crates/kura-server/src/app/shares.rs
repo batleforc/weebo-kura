@@ -465,6 +465,9 @@ pub async fn install_plugin(
             sha256,
         });
     }
+    if body.styles.is_none() {
+        operations.extend(stale_styles(&state, &a, &space, &sub, &id).await?);
+    }
     if let Some(shared) = choice {
         set_choice(&state, &a, &sub, &item, shared).await?;
     }
@@ -479,6 +482,37 @@ pub async fn install_plugin(
             files: out,
         }),
     ))
+}
+
+/// The deletion of the `styles.css` an earlier version left in this space: a
+/// version without one would otherwise keep running with the old styles.
+async fn stale_styles(
+    state: &SharedState,
+    a: &VaultAccess,
+    space: &Space,
+    sub: &str,
+    id: &str,
+) -> Result<Option<Operation>, ApiError> {
+    let path = VaultPath::parse(&format!("plugins/{id}/styles.css"))
+        .map_err(|e| invalid(e.to_string()))?;
+    let mut tx = crate::db::begin_tenant(&state.db, a.tenant, Some(sub)).await?;
+    let head: Option<(Uuid, Uuid)> = sqlx::query_as(
+        "SELECT id, head_revision FROM entry WHERE vault_id = $1 AND namespace = $2
+         AND owner_sub IS NOT DISTINCT FROM $3 AND NOT deleted AND path_key = $4",
+    )
+    .bind(a.vault)
+    .bind(&space.namespace)
+    .bind(&space.owner)
+    .bind(super::commits::path_key(&path))
+    .fetch_optional(&mut *tx)
+    .await?;
+    tx.commit().await?;
+    Ok(head.and_then(|(entry, base)| {
+        Some(Operation::Delete {
+            entry: EntryId::from_uuid(entry)?,
+            base,
+        })
+    }))
 }
 
 #[cfg(test)]

@@ -79,9 +79,9 @@ hidden_chunk=$(chunk_of "$hidden"); shown_chunk=$(chunk_of "$note")
 from=$(($(wc -l < "$log") + 1))
 [ "$(api bob "/vaults/$vault/chunks/$hidden_chunk")" = 404 ] || fail "2: the hidden chunk answered $(cat "$work/body")"
 [ "$(api bob "/vaults/$vault/chunks/$shown_chunk")" = 200 ] || fail "2: the shared chunk answered $(cat "$work/body")"
-for _ in $(seq 10); do tail -n +"$from" "$log" | grep -q "\"chunk\":\"$shown_chunk\"" && break; sleep 0.5; done
-tail -n +"$from" "$log" | grep -q "\"chunk\":\"$shown_chunk\"" || fail "2: $log records no object-storage read (RUST_LOG=info,kura::object_read=debug?)"
-! tail -n +"$from" "$log" | grep -q "\"chunk\":\"$hidden_chunk\"" || fail "2: the hidden chunk was read from object storage"
+for _ in $(seq 10); do grep -q "\"chunk\":\"$shown_chunk\"" < <(tail -n +"$from" "$log") && break; sleep 0.5; done
+grep -q "\"chunk\":\"$shown_chunk\"" < <(tail -n +"$from" "$log") || fail "2: $log records no object-storage read (RUST_LOG=info,kura::object_read=debug?)"
+! grep -q "\"chunk\":\"$hidden_chunk\"" < <(tail -n +"$from" "$log") || fail "2: the hidden chunk was read from object storage"
 pass "2: bob lists no MJ/ entry, its blob answers 404 exactly as a random hash, and its chunk is never read from object storage"
 
 # 3. Search: alice finds the hidden word once it is indexed; bob, never.

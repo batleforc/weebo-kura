@@ -134,7 +134,7 @@ Other file types (`.canvas`, images, PDFs and so on) are never merged: a divergi
 
 - **Deleted elsewhere.** When a note is deleted on another device, the plugin moves the local file to Obsidian's own `.trash` folder. It never deletes it outright.
 - **Full resync.** If a device was away longer than the vault keeps deletions, it runs a full resync. When that would move more than 10% of the local files or more than 50 files to the trash, it asks first ("Move to trash" or "Not now"). If you say no, it does not ask again on every automatic sync, only when you select **Sync now**. If the server lost recent history, nothing is removed on the device and files the server no longer had are sent again.
-- **Too large or unsyncable.** Files over your size limit, or with a name the server cannot accept, are listed as unsyncable with the reason. They stay on this device. A file that is too large is never treated as a deletion.
+- **Too large or unsyncable.** Files over your size limit or the tenant's `maxFileSize`, or with a name the server cannot accept, are listed as unsyncable with the reason. They stay on this device. A file that is too large is never treated as a deletion. If you raise the limit, the files skipped before sync on the next run.
 - **Open notes are never overwritten.** If a remote change arrives for a note open in the editor, the plugin does not write it. It is listed as "not written" and applied once you close the note. A note being renamed or trashed waits the same way.
 - **Changed while syncing.** If you edit a file while a remote version of it arrives, your edit wins locally and is pushed on the next run, against the old version, so the server merges or makes a conflict copy.
 

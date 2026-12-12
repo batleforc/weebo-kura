@@ -90,6 +90,15 @@ impl Config {
         let bytes = serde_json::to_vec_pretty(self).map_err(|e| e.to_string())?;
         write_private(&home.join("config.json"), &bytes)
     }
+
+    /// Applies `change` here and to the file as it is now: `kura watch` runs
+    /// for days while `kura attach` or `kura login` write the same file.
+    pub fn update(&mut self, home: &Path, change: impl Fn(&mut Self)) -> Result<(), String> {
+        change(self);
+        let mut stored = Self::load(home)?.unwrap_or_else(|| self.clone());
+        change(&mut stored);
+        stored.save(home)
+    }
 }
 
 // shortcut: the refresh token is a 0600 file, not the OS keyring §6.2 names (plan D45);
@@ -101,6 +110,24 @@ pub fn refresh_token(home: &Path) -> Result<Option<String>, String> {
             .ok()
             .and_then(|c| c.refresh_token)),
         Err(_) => Ok(None),
+    }
+}
+
+/// Held while a refresh token is read, used and replaced: it works once, so
+/// `kura watch` and another `kura` using the same one would end the session.
+/// Released when dropped; `None` on a disk without file locks.
+pub async fn lock_credentials(home: &Path) -> Result<Option<std::fs::File>, String> {
+    std::fs::create_dir_all(home).map_err(|e| format!("{}: {e}", home.display()))?;
+    let p = home.join("credentials.lock");
+    let f = std::fs::File::create(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+    loop {
+        match f.try_lock() {
+            Ok(()) => return Ok(Some(f)),
+            Err(std::fs::TryLockError::WouldBlock) => {
+                tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+            }
+            Err(std::fs::TryLockError::Error(_)) => return Ok(None),
+        }
     }
 }
 
@@ -135,6 +162,53 @@ mod tests {
             Ok(PathBuf::from("/h/.config/kura"))
         );
         assert!(home_from(|_| None).is_err());
+    }
+
+    /// Review 2026-12-12 #3: a long run keeps what another command wrote.
+    #[test]
+    fn an_update_keeps_what_another_command_wrote() {
+        let home = std::env::temp_dir().join(format!("kura-cli-update-{}", std::process::id()));
+        drop(std::fs::remove_dir_all(&home));
+        let vault = |last_sync| Attached {
+            id: Uuid::nil(),
+            path: PathBuf::from("/v"),
+            last_sync,
+        };
+        let mut watching = Config::default();
+        watching.vaults.insert("a".into(), vault(None));
+        assert!(watching.save(&home).is_ok());
+        let mut other = watching.clone();
+        other.server = "https://new.example.org".into();
+        other.vaults.insert("b".into(), vault(None));
+        assert!(other.save(&home).is_ok());
+        let r = watching.update(&home, |c| {
+            if let Some(v) = c.vaults.get_mut("a") {
+                v.last_sync = Some(7);
+            }
+        });
+        assert!(r.is_ok());
+        let last = |c: &Config| c.vaults.get("a").and_then(|v| v.last_sync);
+        assert_eq!(last(&watching), Some(7));
+        let stored = Config::load(&home).ok().flatten().unwrap_or_default();
+        assert_eq!(last(&stored), Some(7));
+        assert!(stored.vaults.contains_key("b"));
+        assert_eq!(stored.server, "https://new.example.org");
+        drop(std::fs::remove_dir_all(&home));
+    }
+
+    /// Two commands never use the same refresh token: the second waits.
+    #[tokio::test]
+    async fn the_credentials_are_held_by_one_command() {
+        let home = std::env::temp_dir().join(format!("kura-cli-lock-{}", std::process::id()));
+        let wait = std::time::Duration::from_millis(300);
+        let first = lock_credentials(&home).await;
+        assert!(matches!(first, Ok(Some(_))));
+        let second = tokio::time::timeout(wait, lock_credentials(&home)).await;
+        assert!(second.is_err(), "held by the first");
+        drop(first);
+        let second = tokio::time::timeout(wait, lock_credentials(&home)).await;
+        assert!(matches!(second, Ok(Ok(Some(_)))));
+        drop(std::fs::remove_dir_all(&home));
     }
 
     #[test]

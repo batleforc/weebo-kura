@@ -56,7 +56,8 @@ Notes are rendered safely:
 - Wikilinks (`[[note]]`, `[[note|label]]`) and links resolve only to notes listed in the vault.
 - Images come only from the vault. Embedded images (`![[image.png]]`) up to 8 MiB are shown inline; larger ones become a link. Supported: PNG, JPEG, GIF, WebP, AVIF, SVG.
 - **Mermaid** code blocks are drawn as diagrams (Mermaid in strict mode, shown as an image) up to 50,000 characters. A diagram that cannot be drawn stays a code block. Diagrams follow the light or dark theme.
-- Notes over 1 MiB are not rendered: they are offered as a download.
+- **Canvases** (`.canvas`) are drawn read-only: text, notes, images, groups, colours and arrows. A canvas opens fitted to the width; **Actual size** shows it at its own size, to scroll. The first 20 notes on a canvas (1 MiB in all) show their content, the next ones are links. Web pages are links, never embedded, and a group's background image is not shown.
+- Notes and canvases over 1 MiB are not rendered: they are offered as a download.
 - A vault with more entries than the reader lists shows only the first ones in the folders; search finds the others.
 
 The reader keeps a live connection to the server, so it updates when the vault changes.
@@ -67,9 +68,11 @@ Search appears only when the tenant enables it. Otherwise the reader says "Searc
 
 ## History
 
-**History** opens a drawer beside the note with its revisions, newest first: date, author, and whether a revision is a deletion. Select one to read it in the note's frame ("The revision of …, not the current one"), then **Show the current one** to go back.
+**History** opens a drawer beside the note with its revisions, newest first: date, who wrote it, and whether a revision is a deletion. A person reads "Alice (laptop)", their name and their device, or the device alone when the identity provider gives no name; a token reads "key *name*". Everyone who can read the note sees these names. Select one to read it in the note's frame ("The revision of …, not the current one"), then **Show the current one** to go back.
 
-The console only shows past revisions; it does not restore them. To bring an old revision back, use `kura restore` from the [CLI](/docs/guides/cli#history-and-restore).
+**24 hours ago** opens the version that was the current one at that time.
+
+An editor or a manager can then **Restore this version**: it becomes the current one on every device, and the one it replaces stays in the history. The file keeps its present name and folder. The console restores notes and other files of the vault one at a time; it does not restore a deleted file, which it no longer lists, or a configuration. The [CLI](/docs/guides/cli#history-and-restore) restores too, with `kura restore`.
 
 ## Devices and their sync state
 

@@ -15,31 +15,28 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 
 import { withDevice } from "@/api/client";
-import { getRevisions } from "@/api/generated/sdk.gen";
+import { getRevisions, restoreRevision } from "@/api/generated/sdk.gen";
 import type {
   EntryState,
   RevisionInfo,
   Vault,
 } from "@/api/generated/types.gen";
-import { retryable } from "@/api/problem";
+import { messageOf, retryable } from "@/api/problem";
 import AsyncState from "@/components/ui/AsyncState.vue";
 import Chevron from "@/components/ui/Chevron.vue";
 import PaneResizer from "@/components/ui/PaneResizer.vue";
+import { authorLabel } from "@/people";
 import { theme } from "@/prefs";
+import { isCanvas, READABLE, renderFile } from "@/reader/canvas";
 import { fileBytes } from "@/reader/content";
 import { type Watch, watchVault } from "@/reader/events";
 import FolderTree from "@/reader/FolderTree.vue";
 import HistoryPanel, { type Shown } from "@/reader/HistoryPanel.vue";
 import NoteFrame from "@/reader/NoteFrame.vue";
-import {
-  ENTRY_LINK,
-  frameDocument,
-  MAX_RENDER,
-  renderNote,
-} from "@/reader/render";
+import { ENTRY_LINK, frameDocument, MAX_RENDER } from "@/reader/render";
 import { useAutoRetry } from "@/reader/retry";
 import { useSearch } from "@/reader/search";
-import { day } from "@/reader/time";
+import { day, when } from "@/reader/time";
 import { buildTree, foldersOf, noteName, notesInOrder } from "@/reader/tree";
 import { loadVault, MAX_PAGES } from "@/reader/vault";
 import {
@@ -73,6 +70,14 @@ const missing = ref(false);
 const cut = ref(false);
 const edited = ref<RevisionInfo | null>(null);
 const shown = ref<Shown | null>(null);
+/** The date of the version just restored, until another note opens. */
+const restored = ref<string | null>(null);
+const restoring = ref(false);
+const restoreError = ref<string | null>(null);
+/** As the server decides it: an editor, or a manager. */
+const restorable = computed(
+  () => vault.value?.role === "editor" || vault.value?.role === "manager",
+);
 const copied = ref(false);
 const folders = ref<EntryState[]>([]);
 const tree = computed(() => buildTree(entries.value, folders.value));
@@ -189,21 +194,58 @@ async function lastEdit(v: string, entry: string): Promise<void> {
   }
 }
 
+/** The version on screen becomes the current one, on every device. */
+async function restore(): Promise<void> {
+  const past = shown.value;
+  const e = note.value?.entry;
+  if (!past || !e || restoring.value) return;
+  restoring.value = true;
+  restoreError.value = null;
+  try {
+    await withDevice((headers) =>
+      restoreRevision({
+        headers,
+        path: { v: vaultId.value, e },
+        body: { revision: past.revision },
+        throwOnError: true,
+      }),
+    );
+    await refresh();
+    if (e !== entryId.value) return;
+    shown.value = null;
+    restored.value = past.createdAt;
+    await focusOn("[data-test=restored]");
+  } catch (error) {
+    restoreError.value = messageOf(error);
+  } finally {
+    restoring.value = false;
+  }
+}
+
 /** What the frame shows for a note: its page, a download, or neither (missing). */
 async function prepare(
   found: EntryState | undefined,
 ): Promise<{ doc: string | null; download: string | null; missing: boolean }> {
   const bytes = found?.blob ? await fileBytes(vaultId.value, found.blob) : null;
   if (!found || !bytes) return { doc: null, download: null, missing: true };
-  // Rendered: Markdown up to 1 MiB; anything else is a download.
-  if (!/\.md$/i.test(found.path) || bytes.length > MAX_RENDER) {
+  const load = (e: EntryState) =>
+    e.blob ? fileBytes(vaultId.value, e.blob) : Promise.resolve(null);
+  // Rendered: Markdown and canvases up to 1 MiB; anything else is a download.
+  const rendered =
+    READABLE.test(found.path) && bytes.length <= MAX_RENDER
+      ? await renderFile(
+          found.path,
+          bytes,
+          entries.value,
+          load,
+          t("reader.actualSize"),
+        )
+      : null;
+  if (!rendered) {
     const download = URL.createObjectURL(new Blob([new Uint8Array(bytes)]));
     return { doc: null, download, missing: false };
   }
-  const rendered = renderNote(new TextDecoder().decode(bytes), entries.value);
-  const doc = await frameDocument(rendered, (e) =>
-    e.blob ? fileBytes(vaultId.value, e.blob) : Promise.resolve(null),
-  );
+  const doc = await frameDocument(rendered, load);
   return { doc, download: null, missing: false };
 }
 
@@ -215,6 +257,7 @@ let opening = 0;
 async function open(): Promise<void> {
   const mine = ++opening;
   shown.value = null;
+  restored.value = null;
   const id = entryId.value;
   const found = entries.value.find((e) => e.entry === id && !e.deleted);
   const next = id
@@ -301,6 +344,12 @@ async function copyLink(): Promise<void> {
   } catch {
     // No clipboard (an insecure origin, a refusal): the address bar still has it.
   }
+}
+
+function showRevision(past: Shown | null): void {
+  shown.value = past;
+  restored.value = null;
+  restoreError.value = null;
 }
 
 /** Focus follows the drawer: into it on opening, back to its toggle on closing. */
@@ -465,7 +514,7 @@ watch(theme, async () => {
           </dl>
         </aside>
 
-        <article class="min-w-0 max-w-[46rem]" :aria-busy="!!entryId && !doc && !download && !missing">
+        <article class="min-w-0" :class="{ 'max-w-[46rem]': !note || !isCanvas(note.path) }" :aria-busy="!!entryId && !doc && !download && !missing">
           <p v-if="!entryId" class="text-ink-dim">{{ t("reader.pick") }}</p>
           <div v-else-if="missing" role="alert" data-test="not-found">
             <p>{{ t("reader.notFound") }}</p>
@@ -496,17 +545,21 @@ watch(theme, async () => {
               <span class="sr-only" role="status">{{ copied ? t("reader.copied") : "" }}</span>
             </header>
             <div v-if="shown" role="status" class="mb-4 flex flex-wrap items-baseline gap-x-3 border border-copper px-3 py-2" data-test="past">
-              <span>{{ t("reader.pastRevision", { date: day(shown.createdAt, locale) }) }}</span>
+              <span>{{ t("reader.pastRevision", { date: when(shown.createdAt, locale) }) }}</span>
               <button type="button" class="underline" @click="shown = null">{{ t("reader.backToCurrent") }}</button>
+              <button v-if="restorable" type="button" class="border border-rule px-3 hover:bg-raised" :disabled="restoring" data-test="restore" @click="restore">{{ t("reader.restore") }}</button>
+              <span v-if="restoreError" role="alert" class="basis-full">{{ restoreError }}</span>
             </div>
+            <p v-else-if="restored" role="status" tabindex="-1" class="mb-4 border border-rule-soft px-3 py-2" data-test="restored">{{ t("reader.restored", { date: when(restored, locale) }) }}</p>
             <p v-if="download && !shown">
               <a :href="download" :download="note.path.split('/').pop()" class="underline">{{ t("reader.download", { name: note.path }) }}</a>
             </p>
-            <NoteFrame v-else :document="shown?.doc ?? doc ?? ''" :title="noteName(note.path)" @link="follow" />
+            <p v-else-if="shown && !shown.doc" class="text-ink-dim">{{ t("reader.notShown") }}</p>
+            <NoteFrame v-else :document="shown?.doc ?? doc ?? ''" :title="noteName(note.path)" :board="isCanvas(note.path)" @link="follow" />
             <p v-if="doc && !shown" class="meta mt-8 border-t border-dashed border-rule-soft pt-3 text-ink-dim" data-test="last-edit">
               <template v-if="edited">
                 {{ edited.author
-                  ? t("reader.lastEditedBy", { date: day(edited.createdAt, locale), who: edited.author.kind === "key" ? t("reader.byKey", { name: edited.author.name }) : edited.author.name })
+                  ? t("reader.lastEditedBy", { date: day(edited.createdAt, locale), who: authorLabel(edited.author) })
                   : t("reader.lastEdited", { date: day(edited.createdAt, locale) }) }}
               </template>
             </p>
@@ -521,7 +574,7 @@ watch(theme, async () => {
         class="fixed inset-y-0 right-0 z-20 w-full overflow-y-auto border-l border-rule bg-ground p-4 sm:w-80"
         :aria-label="t('reader.history')"
       >
-        <HistoryPanel :vault="vaultId" :entry="note.entry" :entries="entries" :shown="shown?.revision" @show="(s) => (shown = s)" @close="closeHistory" />
+        <HistoryPanel :vault="vaultId" :entry="note.entry" :entries="entries" :shown="shown?.revision" :head="note.revision" @show="showRevision" @close="closeHistory" />
       </aside>
     </AsyncState>
   </section>

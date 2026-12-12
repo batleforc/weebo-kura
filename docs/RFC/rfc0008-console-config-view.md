@@ -348,6 +348,13 @@ Writes are refused in `Writer::from_request_parts` [R15], so a write route
 added later refuses the console by default, and in `restore_revision`,
 which takes a `DeviceCaller`.
 
+**Amendment of 2026-12-12.** `restore_revision` accepts a web device for an
+entry of the `notes` namespace, from `editor` up; any configuration entry is
+still refused (`403`), and so is every `Writer` route. An entry never changes
+namespace and the restored bytes are those of one of its own revisions, which
+the console could already read, so the invariant of §5.2 holds. Where this
+document says a web device restores nothing, read "nothing but a note".
+
 ### 5.2 Content gate
 
 ```mermaid
@@ -371,7 +378,8 @@ route goes through `sees_contents` [R4], which for a web device drops each
 configuration row whose path or head is hidden. It cannot learn their hash
 from Kura, because the listing and the history omit it (§4.4). And it
 cannot make them readable another way, as by committing a note on that
-hash, because it writes no content (§5.1). A hidden file whose bytes
+hash, because it commits nothing and restores only a note's own revisions
+(§5.1). A hidden file whose bytes
 equal a viewable file's or a note's is served through that file: the same
 bytes, as T16 already accepts for prefixes [R4].
 

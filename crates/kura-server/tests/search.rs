@@ -239,6 +239,27 @@ async fn a_scoped_token_searches_under_its_prefix(s: &S) {
     assert_eq!(paths, ["notes/running.md"]);
 }
 
+/// Review 2026-12-12 #9 and #10: a short query finds a file name deep in
+/// folders, and a note holding a NUL byte is indexed.
+#[tokio::test]
+async fn long_paths_and_nul_bytes_are_found() {
+    let Some(s) = setup(module_path!()).await else {
+        return;
+    };
+    s.set_search(true).await;
+    let deep = "Projects/2026/Finance/budget review.pdf";
+    for (path, text) in [
+        (deep, "%PDF"),
+        ("other/invoice.pdf", "%PDF "),
+        ("nul.md", "before\0zebra\n"),
+    ] {
+        s.file(&Uuid::now_v7().to_string(), path, text, None).await;
+    }
+    assert_eq!(s.index().await.failed, 0);
+    assert_eq!(s.paths("budget").await, [deep]);
+    assert_eq!(s.paths("zebra").await, ["nul.md"]);
+}
+
 /// §6.7: a job that cannot be indexed is retried, then kept as failed after
 /// 5 attempts; the queue depth counts only pending ones.
 #[tokio::test]

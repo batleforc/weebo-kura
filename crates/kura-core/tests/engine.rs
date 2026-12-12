@@ -19,9 +19,11 @@ use kura_core::wire::{
 use kura_core::{ChunkHash, ChunkParams, EntryId, VaultPath, blob_hash};
 use uuid::Uuid;
 
+type Files = BTreeMap<String, Vec<u8>>;
+
 #[derive(Default)]
 struct Mem {
-    files: RefCell<BTreeMap<String, Vec<u8>>>,
+    files: RefCell<Files>,
     tick: Cell<i64>,
     /// Writes to this path fail, as a name the disk refuses would.
     unwritable: Option<String>,
@@ -30,6 +32,12 @@ struct Mem {
     /// A case-insensitive disk (macOS, Windows, Android): a path names the
     /// file stored under any case.
     fold: bool,
+    /// What a kill leaves, after each save and each write: the last saved
+    /// state, and the files.
+    kills: RefCell<Vec<(LocalState, Files)>>,
+    saves: Cell<usize>,
+    /// This file is deleted by the user after that many reads.
+    vanishes: Option<(&'static str, Cell<usize>)>,
 }
 
 impl Mem {
@@ -61,6 +69,14 @@ impl Host for Mem {
             .collect())
     }
     async fn read(&self, path: &VaultPath) -> Result<Vec<u8>, HostError> {
+        if let Some((name, left)) = &self.vanishes
+            && *name == path.as_str()
+        {
+            if left.get() == 0 {
+                self.files.borrow_mut().remove(*name);
+            }
+            left.set(left.get().saturating_sub(1));
+        }
         let key = self.key(path.as_str()).unwrap_or_default();
         self.files
             .borrow()
@@ -84,6 +100,12 @@ impl Host for Mem {
         // An existing file keeps its stored case, as on a real disk.
         let key = self.key(path.as_str()).unwrap_or_else(|| path.to_string());
         self.files.borrow_mut().insert(key, data.to_vec());
+        let last = self.kills.borrow().last().map(|(s, _)| s.clone());
+        if let Some(s) = last {
+            self.kills
+                .borrow_mut()
+                .push((s, self.files.borrow().clone()));
+        }
         Ok(self.stat(path).await?.unwrap())
     }
     async fn rename(&self, from: &VaultPath, to: &VaultPath) -> Result<FileMeta, HostError> {
@@ -104,7 +126,11 @@ impl Host for Mem {
         self.files.borrow_mut().remove(&key);
         Ok(())
     }
-    async fn save(&self, _: &LocalState) -> Result<(), HostError> {
+    async fn save(&self, s: &LocalState) -> Result<(), HostError> {
+        self.saves.set(self.saves.get() + 1);
+        self.kills
+            .borrow_mut()
+            .push((s.clone(), self.files.borrow().clone()));
         Ok(())
     }
     fn now_ms(&self) -> u64 {
@@ -119,6 +145,10 @@ impl Host for Mem {
 #[derive(Default)]
 struct Scripted<'a> {
     refuse: bool,
+    /// Manifests are over the tenant's `maxFileSize`: 413.
+    too_large: bool,
+    /// Deletions are purged up to here: an older cursor gets 410.
+    horizon: u64,
     serve: Vec<(EntryState, Vec<u8>)>,
     corrupt: bool,
     calls: Cell<usize>,
@@ -215,6 +245,13 @@ impl Remote for Scripted<'_> {
         })
     }
     async fn put_blob(&self, _: &ChunkHash, _: u64, _: &[ChunkHash]) -> Result<(), RemoteError> {
+        if self.too_large {
+            return Err(RemoteError::Problem {
+                status: 413,
+                kind: "payload_too_large".into(),
+                detail: None,
+            });
+        }
         Ok(())
     }
     async fn get_blobs(
@@ -302,8 +339,15 @@ impl Remote for Scripted<'_> {
         &self,
         since: u64,
         epoch: Option<Uuid>,
-        _start: u64,
+        start: u64,
     ) -> Result<ChangesResponse, RemoteError> {
+        if start > 0 && start < self.horizon {
+            return Err(RemoteError::Problem {
+                status: 410,
+                kind: "cursor_expired".into(),
+                detail: None,
+            });
+        }
         if self.rewound && epoch.is_some_and(|e| !e.is_nil()) {
             return Err(RemoteError::Problem {
                 status: 410,
@@ -465,6 +509,181 @@ async fn a_refused_push_keeps_local_changes_and_still_pulls() {
     assert_eq!(host.files.borrow()["mine.md"], b"local");
     assert_eq!(host.files.borrow()["theirs.md"], b"remote");
     assert_eq!(s.entries.len(), 1, "only the pulled entry is known");
+}
+
+/// Review 2026-12-12 #2: one file over the tenant's `maxFileSize` refuses
+/// the push, and never stops the pull.
+#[tokio::test]
+async fn a_file_the_server_finds_too_large_never_stops_the_pull() {
+    let host = Mem::default();
+    host.files
+        .borrow_mut()
+        .insert("video.mp4".into(), b"local".to_vec());
+    let remote = Scripted {
+        too_large: true,
+        serve: vec![served("theirs.md", b"remote")],
+        ..Scripted::default()
+    };
+    let r = sync(&host, &remote, &mut state(), &opts(false))
+        .await
+        .unwrap();
+    assert_eq!(
+        r.refused.as_ref().map(RemoteError::kind),
+        Some("payload_too_large")
+    );
+    assert_eq!(host.files.borrow()["theirs.md"], b"remote");
+}
+
+/// A file deleted between the scan and the upload, or between the upload's
+/// two reads, is left out: the others still go.
+#[tokio::test]
+async fn a_file_gone_during_the_upload_stops_no_other() {
+    for reads in [1, 2] {
+        let host = Mem {
+            vanishes: Some(("gone.md", Cell::new(reads))),
+            ..Mem::default()
+        };
+        for name in ["gone.md", "kept.md"] {
+            host.files
+                .borrow_mut()
+                .insert(name.into(), name.as_bytes().to_vec());
+        }
+        let (head, _) = served("kept.md", b"kept.md");
+        let remote = Scripted {
+            batch: true,
+            reply: Some(CommitResponse {
+                head_seq: 1,
+                results: vec![OpResult {
+                    outcome: Outcome::Accepted,
+                    head: head.clone(),
+                    conflict: None,
+                }],
+            }),
+            ..Scripted::default()
+        };
+        let mut s = state();
+        sync(&host, &remote, &mut s, &opts(false)).await.unwrap();
+        assert_eq!(*remote.blob_uploads.borrow(), [1], "{reads}: one manifest");
+        assert_eq!(s.entries.len(), 1, "{reads}");
+        assert_eq!(s.entries[&head.entry].path.as_str(), "kept.md");
+    }
+}
+
+/// Review 2026-12-12 #5: a first sync saves the state per window, not per
+/// file, and a kill at any point leaves every written file known on restart:
+/// a viewer, who can push nothing, would otherwise keep them deferred.
+#[tokio::test]
+async fn a_first_sync_saves_per_window_and_survives_a_kill_anywhere() {
+    let serve: Vec<_> = (1..=60)
+        .map(|n| served_as(&format!("n{n}.md"), &[n; 9], n, u64::from(n)))
+        .collect();
+    let host = Mem::default();
+    let remote = Scripted {
+        refuse: true,
+        serve,
+        page: 30,
+        ..Scripted::default()
+    };
+    sync(&host, &remote, &mut state(), &opts(false))
+        .await
+        .unwrap();
+    assert_eq!(host.saves.get(), 4, "before and after each of two pages");
+    let done = host.files.borrow().clone();
+    assert_eq!(done.len(), 60);
+    let kills = host.kills.take();
+    assert_eq!(kills.len(), 64);
+    for (i, (mut s, files)) in kills.into_iter().enumerate() {
+        let host = Mem {
+            files: RefCell::new(files),
+            ..Mem::default()
+        };
+        let r = sync(&host, &remote, &mut s, &opts(false)).await.unwrap();
+        assert!(r.refused.is_none() && r.deferred.is_empty(), "{i}: {r:?}");
+        assert_eq!(s.entries.len(), 60, "{i}");
+        assert_eq!(*host.files.borrow(), done, "{i}");
+    }
+}
+
+/// A planned write that never ran: the file at its path is another note of
+/// the same content, which stays itself until the pull moves it.
+#[tokio::test]
+async fn a_planned_write_that_never_ran_takes_no_other_note() {
+    let (a, data) = served_as("x.md", b"same", 1, 1);
+    let (b, _) = served_as("x.md", b"same", 2, 2);
+    let host = Mem::default();
+    host.files.borrow_mut().insert("x.md".into(), data.clone());
+    let mut s = state();
+    let meta = host.stat(&a.path).await.unwrap().unwrap();
+    s.entries.insert(
+        a.entry,
+        kura_core::sync::Known {
+            path: a.path.clone(),
+            revision: a.revision,
+            blob: a.blob.unwrap(),
+            size: a.size,
+            stamp: Some(kura_core::sync::Stamp::from(&meta)),
+            resend: false,
+        },
+    );
+    s.planned = vec![b];
+    let r = sync(&host, &Scripted::default(), &mut s, &opts(true))
+        .await
+        .unwrap();
+    assert_eq!(r.pushed, 0, "{r:?}");
+    assert_eq!(s.entries.keys().collect::<Vec<_>>(), [&a.entry]);
+}
+
+/// Review 2026-12-12 #6: raising the size limit brings the files skipped
+/// under the smaller one.
+#[tokio::test]
+async fn raising_the_size_limit_brings_the_skipped_files() {
+    let host = Mem::default();
+    let remote = Scripted {
+        serve: vec![served("big.pdf", &[1; 101])],
+        ..Scripted::default()
+    };
+    let mut s = state();
+    let mut o = opts(false);
+    let r = sync(&host, &remote, &mut s, &o).await.unwrap();
+    assert_eq!((r.pulled, r.unsyncable.len(), s.cursor), (0, 1, 1));
+    // The same for a state written before the limit was remembered.
+    let mut older = s.clone();
+    older.size_limit = None;
+    o.max_file_size = 200;
+    for s in [&mut s, &mut older] {
+        host.files.borrow_mut().clear();
+        let r = sync(&host, &remote, s, &o).await.unwrap();
+        assert_eq!((r.pulled, r.unsyncable.len()), (1, 0), "{r:?}");
+        assert_eq!(host.files.borrow()["big.pdf"].len(), 101);
+    }
+}
+
+/// Listing from 0 again must not hide from the server that this device's
+/// cursor is past the horizon: a note purged meanwhile would stay forever.
+#[tokio::test]
+async fn raising_the_size_limit_after_a_long_absence_still_resyncs() {
+    let host = Mem::default();
+    let first = Scripted {
+        serve: vec![served_as("gone.md", b"gone", 1, 1)],
+        ..Scripted::default()
+    };
+    let mut s = state();
+    let mut o = opts(false);
+    sync(&host, &first, &mut s, &o).await.unwrap();
+    let later = Scripted {
+        serve: vec![served_as("kept.md", b"kept", 2, 9)],
+        horizon: 5,
+        ..Scripted::default()
+    };
+    o.max_file_size = 200;
+    o.allow_deletions = true;
+    let r = sync(&host, &later, &mut s, &o).await.unwrap();
+    assert_eq!(r.resynced.as_deref(), Some("cursor_expired"), "{r:?}");
+    assert_eq!(
+        host.files.borrow().keys().collect::<Vec<_>>(),
+        ["kept.md"],
+        "{r:?}"
+    );
 }
 
 #[tokio::test]

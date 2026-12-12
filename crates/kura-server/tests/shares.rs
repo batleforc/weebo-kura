@@ -102,6 +102,7 @@ impl S {
             .as_array()
             .unwrap()
             .iter()
+            .filter(|i| i["deleted"] == false)
             .map(|i| i["path"].as_str().unwrap().to_owned())
             .collect();
         p.sort();
@@ -115,13 +116,27 @@ impl S {
         target: &str,
         manifest_id: &str,
     ) -> (StatusCode, Value) {
+        self.install_styled(d, id, target, manifest_id, Some(".k{}"))
+            .await
+    }
+
+    async fn install_styled(
+        &self,
+        d: &D,
+        id: &str,
+        target: &str,
+        manifest_id: &str,
+        styles: Option<&str>,
+    ) -> (StatusCode, Value) {
         let b64 = base64::engine::general_purpose::STANDARD;
         let manifest = format!(r#"{{"id":"{manifest_id}","name":"Kanban","version":"2.0.51"}}"#);
-        let body = json!({
+        let mut body = json!({
             "manifest": b64.encode(manifest),
             "main": b64.encode("module.exports = class {};"),
-            "styles": b64.encode(".k{}"),
         });
+        if let Some(s) = styles {
+            body["styles"] = json!(b64.encode(s));
+        }
         self.call(
             d,
             "PUT",
@@ -337,6 +352,23 @@ async fn vault_plugins_are_code_only_from_a_manager() {
         s.paths(&bob, "config-shared")
             .await
             .contains(&"plugins/calendar/main.js".to_owned())
+    );
+    // A version without styles takes the old ones away, in its space only.
+    let css = "plugins/calendar/styles.css".to_owned();
+    assert!(s.paths(&bob, "config-shared").await.contains(&css));
+    for _ in 0..2 {
+        let (st, b) = s
+            .install_styled(&bob_web, "calendar", "shared", "calendar", None)
+            .await;
+        assert_eq!(st, StatusCode::OK, "{b}");
+        let left = s.paths(&bob, "config-shared").await;
+        assert!(!left.contains(&css), "{left:?}");
+        assert!(left.contains(&"plugins/calendar/main.js".to_owned()));
+    }
+    assert!(
+        s.paths(&bob, "config-vault")
+            .await
+            .contains(&"plugins/kanban/styles.css".to_owned())
     );
     // A device installs in its own profile, never another's.
     let (st, b) = s.install(&bob, "tasks", "mobile", "tasks").await;

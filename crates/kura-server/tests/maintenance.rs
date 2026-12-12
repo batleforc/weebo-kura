@@ -625,3 +625,33 @@ async fn purge_walks_a_listing_longer_than_one_page() {
         .unwrap();
     assert_eq!(left.len(), 1, "only the other prefix remains");
 }
+
+/// Review 2026-12-12 #7: a policy this server cannot read (written by a newer
+/// one) deletes nothing, where the defaults would purge after 90 days.
+#[tokio::test]
+async fn an_unreadable_retention_policy_deletes_nothing() {
+    let Some(s) = setup(module_path!()).await else {
+        return;
+    };
+    let (b, size) = s.put_file(b"kept a year").await;
+    let entry = Uuid::now_v7();
+    let head = s
+        .commit(json!({ "op": "put", "entry": entry, "path": "a.md", "blob": b, "size": size }))
+        .await;
+    s.commit(json!({ "op": "delete", "entry": entry, "base": head["revision"] }))
+        .await;
+    s.sql("UPDATE revision SET created_at = now() - interval '100 days'")
+        .await;
+    s.sql(
+        r#"UPDATE tenant SET retention_policy = '{"deletedEntryTtl": "365d", "later": 1}' WHERE slug = 'maxime'"#,
+    )
+    .await;
+    let r = s.pass().await;
+    assert_eq!((r.failed_vaults, r.entries), (1, 0), "{r:?}");
+    assert_eq!(s.count("entry").await, 1);
+    // Readable again, without a TTL of its own: the default applies.
+    s.sql("UPDATE tenant SET retention_policy = '{}' WHERE slug = 'maxime'")
+        .await;
+    let r = s.pass().await;
+    assert_eq!((r.failed_vaults, r.entries), (0, 1), "{r:?}");
+}

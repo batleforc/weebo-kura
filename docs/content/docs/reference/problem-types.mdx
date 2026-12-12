@@ -34,7 +34,7 @@ of
 | `/v1/problems/invalid_token` | 401 | invalid token | No `Authorization: Bearer` header, an access token that fails verification, a token with neither `sid` nor `auth_time`, or a scoped token that is malformed, unknown, expired, revoked, or whose grant (the binding or claim that allowed it) is gone. |
 | `/v1/problems/device_revoked` | 401 | device revoked | The `X-Kura-Device` names a revoked device, or a device is used, or registered, from a revoked session. |
 | `/v1/problems/device_unknown` | 401 | device unknown | `X-Kura-Device` is missing or not a UUID, or names a device that does not exist, was purged, belongs to another user, or is a web device that signed out. |
-| `/v1/problems/insufficient_role` | 403 | insufficient role | Your role on the vault or tenant does not allow the call. Also: a scoped token on a route that does not accept tokens ("scoped tokens are read only"), and any content write from the web console's device ("the console does not write content"). |
+| `/v1/problems/insufficient_role` | 403 | insufficient role | Your role on the vault or tenant does not allow the call. Also: a scoped token on a route that does not accept tokens ("scoped tokens are read only"), and any content write from the web console's device ("the console does not write content"), except restoring a note's past revision. |
 | `/v1/problems/address_not_allowed` | 403 | address not allowed | A scoped token used from a client address outside its CIDR list. |
 | `/v1/problems/not_found` | 404 | not found | The object does not exist, or you may not know it exists (another tenant's vault, a vault outside a token's own). |
 | `/v1/problems/search_disabled` | 409 | search disabled | A search on a vault whose tenant has not turned search on. |

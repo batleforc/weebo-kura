@@ -801,6 +801,46 @@ async fn revoked_session_cannot_use_another_device() {
     assert_eq!(s, StatusCode::OK, "the laptop's own session is unaffected");
 }
 
+/// Review 2026-12-12 #1: devices coming back together, more of them than the
+/// pool is wide, each belonging to one tenant of two. A request that held its
+/// connection while asking for another left them all waiting, then 503.
+#[tokio::test]
+async fn returning_devices_never_exhaust_the_pool() {
+    let Some(e) = env(module_path!()).await else {
+        return;
+    };
+    let n = e.state.db.options().get_max_connections() * 2;
+    let mut devices = Vec::new();
+    for i in 0..n {
+        let (sub, sid) = (format!("u{i}"), format!("s{i}"));
+        devices.push(e.login((&sub, &sid), &["maxime-members"], "laptop").await);
+    }
+    sqlx::query("UPDATE device SET last_seen = now() - interval '2 minutes'")
+        .execute(&e.t.owner)
+        .await
+        .unwrap();
+    let calls = devices
+        .iter()
+        .map(|(tok, d)| e.call("GET", "/v1/devices", tok, Some(d), None));
+    for (s, b) in futures_util::future::join_all(calls).await {
+        assert_eq!(s, StatusCode::OK, "{b}");
+    }
+}
+
+/// Review 2026-12-12 #2: a client learns the tenant's file size limit.
+#[tokio::test]
+async fn the_vault_listing_carries_the_file_size_limit() {
+    let Some(e) = env(module_path!()).await else {
+        return;
+    };
+    let (tok, d) = e
+        .login(("u1", "s1"), &["maxime-members", "other-members"], "laptop")
+        .await;
+    let (_, b) = e.call("GET", "/v1/vaults", &tok, Some(&d), None).await;
+    assert_eq!(b[0]["name"], "knowledge", "{b}");
+    assert_eq!(b[0]["maxFileSize"], 2 << 20, "{b}");
+}
+
 /// Device links follow memberships: a user who left a tenant drops out of
 /// its admin's view, and a revoked device does not make a "known member".
 #[tokio::test]

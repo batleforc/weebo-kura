@@ -75,9 +75,13 @@ export function resolver(
     if (!byName.has(key)) byName.set(key, e);
   }
   return (raw) => {
-    const target = decodeURIComponent(raw.split("#")[0] ?? "")
-      .replace(/^\.?\//, "")
-      .toLowerCase();
+    let target = raw.split("#")[0] ?? "";
+    try {
+      target = decodeURIComponent(target);
+    } catch {
+      // A name with a bare `%` ("50% off") is not encoded: as it is.
+    }
+    target = target.replace(/^\.?\//, "").toLowerCase();
     if (!target) return undefined;
     return (
       byPath.get(target) ??

@@ -65,6 +65,8 @@ pub const LIMITS: &[(&str, &str, u32)] = &[
 ];
 
 const WINDOW: Duration = Duration::from_secs(60);
+/// A full table is swept at most this often: the sweep reads all of it.
+const SWEEP: Duration = Duration::from_secs(1);
 /// Tracked (caller, route) pairs at most.
 pub const MAX_TRACKED: usize = 100_000;
 
@@ -79,8 +81,14 @@ pub fn limit_of(method: &str, route: &str) -> Option<u32> {
 type WindowKey = (String, &'static str, &'static str);
 
 #[derive(Default)]
+struct Windows {
+    calls: HashMap<WindowKey, (Instant, u32)>,
+    swept: Option<Instant>,
+}
+
+#[derive(Default)]
 pub struct RateLimiter {
-    windows: Mutex<HashMap<WindowKey, (Instant, u32)>>,
+    windows: Mutex<Windows>,
 }
 
 impl RateLimiter {
@@ -92,8 +100,13 @@ impl RateLimiter {
             return Ok(());
         };
         let now = Instant::now();
-        let mut windows = self.windows.lock().unwrap_or_else(PoisonError::into_inner);
-        if windows.len() >= MAX_TRACKED {
+        let mut guard = self.windows.lock().unwrap_or_else(PoisonError::into_inner);
+        let Windows {
+            calls: windows,
+            swept,
+        } = &mut *guard;
+        if windows.len() >= MAX_TRACKED && swept.is_none_or(|t| now.duration_since(t) >= SWEEP) {
+            *swept = Some(now);
             windows.retain(|_, (start, _)| now.duration_since(*start) < WINDOW);
         }
         let k = (key.to_owned(), m, r);
@@ -134,5 +147,29 @@ mod tests {
         l.check("d1", "GET", "/v1/devices").unwrap();
         l.check("d1", "GET", "/unlimited").unwrap();
         assert_eq!(limit_of("GET", "/v1/vaults"), Some(60));
+    }
+
+    /// A full table keeps counting the callers it holds, and is not read
+    /// whole on every call.
+    #[test]
+    fn a_full_table_is_swept_once_a_second() {
+        let l = RateLimiter::default();
+        for i in 0..MAX_TRACKED {
+            l.check(&i.to_string(), "POST", "/v1/devices").unwrap();
+        }
+        // One window ended, right after a sweep, then a second later.
+        let now = Instant::now();
+        let old = now.checked_sub(WINDOW + SWEEP).unwrap();
+        let first = ("0".to_owned(), "POST", "/v1/devices");
+        for (swept, dropped) in [(now, false), (old, true)] {
+            let mut w = l.windows.lock().unwrap();
+            w.calls.insert(first.clone(), (old, 1));
+            w.swept = Some(swept);
+            drop(w);
+            l.check("late", "POST", "/v1/devices").unwrap();
+            let w = l.windows.lock().unwrap();
+            assert_eq!(w.calls.contains_key(&first), !dropped);
+            assert_eq!(w.calls.len(), MAX_TRACKED);
+        }
     }
 }

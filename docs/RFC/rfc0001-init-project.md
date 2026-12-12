@@ -958,7 +958,7 @@ No compression codec is a dependency in v1 (decision 38). The review of zstd cra
 | Database restored from backup, or failover lost recent commits | Epoch change (timeline or restore runbook), alert | Every device gets `410 history_rewound`, deletes nothing, and re-pushes what the server lost (§6.3) | Automatic once the database is back |
 | `NOTIFY` queue filling | `pg_notification_queue_usage()` alert | Commits would fail at commit time; the heartbeat reconnects a stuck listener first | Automatic, alert if not |
 | Vault unreachable | Vault call errors | Vaults with a cached key work until the 10-minute TTL; others answer `503` | Automatic |
-| Authentik unreachable | JWKS or userinfo errors | Tokens verifiable with cached keys are accepted; an unknown key id is refused | Automatic |
+| Authentik unreachable | JWKS or userinfo errors | Tokens verifiable with cached keys are accepted; an unknown key id is refused; `503` while no key was ever read | Automatic |
 | `LISTEN` connection lost or half-open | Connection error, or two missed heartbeats | Sockets are told to pull once it is back, spread over 5 seconds; clients fall back to the 60-second timer | Automatic |
 | Invalid configuration pushed | Validation | Fail closed for the change: the last valid configuration stays, served from PostgreSQL even by a replica that restarts; a warning is raised | Fix the file |
 | Replicas of two versions during a rollout | Writer version in `config_state` | The older replica never writes; all replicas authorize from the same stored state | Automatic |

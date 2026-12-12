@@ -108,6 +108,9 @@ async fn access_token(ctx: &Ctx, cfg: &Config, http: &reqwest::Client) -> Result
     if let Some(t) = &ctx.access_token {
         return Ok(t.clone());
     }
+    let _lock = config::lock_credentials(&ctx.home)
+        .await
+        .map_err(Fail::local)?;
     let refresh = config::refresh_token(&ctx.home)
         .map_err(Fail::local)?
         .ok_or_else(|| Fail(2, "not signed in: run `kura login`".into()))?;
@@ -138,8 +141,8 @@ async fn session(ctx: &Ctx, cfg: &mut Config) -> Result<Api, Fail> {
     match api.vaults().await {
         Err(e) if e.kind() == "device_unknown" => {
             let d = api.register(&cfg.device_name, "desktop").await?;
-            cfg.device = Some(d.id);
-            cfg.save(&ctx.home).map_err(Fail::local)?;
+            cfg.update(&ctx.home, |c| c.device = Some(d.id))
+                .map_err(Fail::local)?;
             api.device = Some(d.id);
         }
         Err(e) => return Err(e.into()),
@@ -155,8 +158,8 @@ async fn session(ctx: &Ctx, cfg: &mut Config) -> Result<Api, Fail> {
             now,
         ) {
             eprintln!("{line}");
-            cfg.version_notice = Some(now);
-            cfg.save(&ctx.home).map_err(Fail::local)?;
+            cfg.update(&ctx.home, |c| c.version_notice = Some(now))
+                .map_err(Fail::local)?;
         }
     }
     Ok(api)
@@ -220,6 +223,9 @@ async fn device_login(
     }
     println!("Waiting for approval...");
     let t = oidc::wait(http, &d, client_id, &code).await?;
+    let _lock = config::lock_credentials(&ctx.home)
+        .await
+        .map_err(Fail::local)?;
     config::set_refresh_token(&ctx.home, t.refresh_token.as_deref()).map_err(Fail::local)?;
     Ok(t.access_token)
 }
@@ -433,15 +439,15 @@ pub async fn attach(ctx: &Ctx, vault: &str, folder: PathBuf, yes: bool) -> Resul
         return Ok(3);
     }
     host.save(&state).await.map_err(Fail::local)?;
-    cfg.vaults.insert(
-        vault.to_owned(),
-        Attached {
-            id: v.id,
-            path: folder,
-            last_sync: None,
-        },
-    );
-    cfg.save(&ctx.home).map_err(Fail::local)?;
+    let attached = Attached {
+        id: v.id,
+        path: folder,
+        last_sync: None,
+    };
+    cfg.update(&ctx.home, |c| {
+        c.vaults.insert(vault.to_owned(), attached.clone());
+    })
+    .map_err(Fail::local)?;
     let code = sync_one(ctx, &api, &mut cfg, vault, false, false).await?;
     if code == 0 {
         println!("Attached. {vault} is in sync.");
@@ -671,7 +677,7 @@ async fn sync_one(
     let (write_folders, writable) = write_gate(v.scopes.as_deref());
     let mut opts = Options {
         params: params(v.chunking)?,
-        max_file_size: MAX_FILE,
+        max_file_size: v.max_file_size.map_or(MAX_FILE, |m| m.min(MAX_FILE)),
         dry_run,
         allow_deletions: yes,
         prefer_remote: false,
@@ -723,10 +729,13 @@ async fn sync_one(
         if r.folders > 0 && r.refused.is_none() {
             println!("{name}: {} folders created or removed.", r.folders);
         }
-        if let Some(x) = cfg.vaults.get_mut(name) {
-            x.last_sync = Some(host.now_ms());
-        }
-        cfg.save(&ctx.home).map_err(Fail::local)?;
+        let now = host.now_ms();
+        cfg.update(&ctx.home, |c| {
+            if let Some(x) = c.vaults.get_mut(name) {
+                x.last_sync = Some(now);
+            }
+        })
+        .map_err(Fail::local)?;
         // A token never reads or writes an Obsidian configuration (§6.8).
         if scoped(ctx).is_none() {
             code = code.max(sync_config(api, name, &a, &v, device, yes).await?);
@@ -786,7 +795,7 @@ async fn sync_config(
         state.entries.retain(|_, k| host.keeps(k.path.as_str()));
         let opts = Options {
             params: params(v.chunking)?,
-            max_file_size: MAX_FILE,
+            max_file_size: v.max_file_size.map_or(MAX_FILE, |m| m.min(MAX_FILE)),
             dry_run: false,
             allow_deletions: yes,
             prefer_remote: true,
@@ -849,7 +858,7 @@ pub async fn status(ctx: &Ctx) -> Result<u8, Fail> {
         let mut state = LocalState::adopt(host.load_state(), device, a.id);
         let opts = Options {
             params: params(v.chunking)?,
-            max_file_size: MAX_FILE,
+            max_file_size: v.max_file_size.map_or(MAX_FILE, |m| m.min(MAX_FILE)),
             dry_run: true,
             allow_deletions: false,
             prefer_remote: false,

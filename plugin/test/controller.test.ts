@@ -37,6 +37,38 @@ describe("when to sync", () => {
     expect(t.c.state.syncing).toBe(false);
   });
 
+  it("counts local changes only when there may be some", async () => {
+    const dry: boolean[] = [];
+    const t = setup((_s, d) => { dry.push(d); return Promise.resolve({ state: {}, report }); });
+    await t.c.sync();
+    await t.c.sync();
+    expect(dry).toEqual([true, false, false]);
+    t.c.touched();
+    await t.c.sync();
+    expect(dry).toEqual([true, false, false, true, false]);
+  });
+
+  it("starts nothing and reports nothing once stopped", async () => {
+    let runs = 0;
+    let end: (v: unknown) => void = () => undefined;
+    const t = setup((_s, dry) => {
+      if (dry) return Promise.resolve({ state: {}, report });
+      runs++;
+      return new Promise((r) => { end = r; });
+    });
+    const first = t.c.sync();
+    await new Promise((r) => setTimeout(r, 0));
+    void t.c.sync();
+    t.c.touched();
+    const seen = t.seen.length;
+    t.c.stop();
+    expect(t.timers.delays()).toEqual([]);
+    end({ state: {}, report });
+    await first;
+    expect(await t.c.sync()).toBeNull();
+    expect([runs, t.seen.length]).toEqual([1, seen]);
+  });
+
   it("reports refusals, outages and sign-out", async () => {
     const refused = setup(() => Promise.reject(new ProblemError(401, "device_revoked", null)));
     await refused.c.sync();

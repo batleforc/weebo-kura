@@ -95,11 +95,14 @@ hidden folder answers `404`) and that an anonymous caller is still refused.
   person writing in part of a vault needs partial sync in the plugin, which
   nothing here designs.
 - **Editing in the browser**: the reader is read only, whatever the role.
+  Since the amendment of 2026-12-12 an editor may restore a past revision
+  from it (RFC 0008 §5.1), and nothing else.
 - **Hiding what a visible note says about a hidden one**: a session log that
   quotes the game master's notes is visible; the rule is by folder, not by
   content.
-- **Graph view, backlinks, plugins' rendering (Dataview, Canvas)**: plain
-  Markdown, wikilinks and images only.
+- **Graph view, backlinks, plugins' rendering (Dataview)**: plain
+  Markdown, wikilinks and images only. Canvases were in this list until the
+  amendment of 2026-12-12: the reader draws them, read only (§6.5).
 - **Deny rules or per-note sharing**: folders only, the scope type of
   RFC 0004.
 - **Account creation**: players get their account and group in Authentik;
@@ -443,6 +446,12 @@ fails on a handler that reads vault content without `ReadAccess` (§14).
   over a dedicated diagram frame; a source over 50,000 characters, or one
   Mermaid cannot draw, stays a code block.
   The policy directives the frame needs are RFC 0003 §6.1's.
+- Canvases (amendment of 2026-12-12): a `.canvas` file is drawn as one SVG
+  in the same frame, read only, its places and sizes as SVG attributes since
+  the policy allows no inline style. Each card's text goes through the
+  rendering above, with its rules; a card for a file not listed shows the
+  file's name only. A web page card is a link. At most 20 notes and 1 MiB of
+  them show inside one canvas, fetched one at a time; the next are links.
 - Search sends the query in the body [R4] and shows the server's snippets as
   text, never as HTML.
 
@@ -936,7 +945,10 @@ system is `docs/RFC/assets/0005-reader.html` [R22].
 - **Search**: the no-hit text and the search-off text are the mock's, word
   for word; hits show as text.
 - **History**: date, path, state and author; a key reads "key <name>", a
-  device its name, not "alice (laptop)" (D5).
+  device its name, not "alice (laptop)" (D5). Amended 2026-12-12: the
+  person's name is shown beside the device, "Alice (laptop)", to everyone who
+  can read the note, folder-restricted viewers included (the owner's
+  decision; migration `0004`, `Author.person`). Never the subject.
 - **Session expired, server unavailable**: RFC 0003's shell states: "Your
   session ended. …" and an error with a Retry button; no automatic retry
   every 30 s.

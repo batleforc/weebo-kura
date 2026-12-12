@@ -547,11 +547,25 @@ async fn old_commit_records_are_purged() {
         .execute(&s.e.t.owner)
         .await
         .unwrap();
-    let purged: i64 = sqlx::query_scalar("SELECT kura_commit_purge()")
-        .fetch_one(&s.e.t.app)
+    // More than one batch, with a recent record that stays.
+    sqlx::query(
+        "INSERT INTO commit_record SELECT (jsonb_populate_record(c, jsonb_build_object(
+             'idempotency_key', 'k' || n,
+             'created_at', now() - CASE WHEN n = 0 THEN interval '0' ELSE interval '8 days' END))).*
+         FROM commit_record c, generate_series(0, 2500) n",
+    )
+    .execute(&s.e.t.owner)
+    .await
+    .unwrap();
+    let purged = kura_server::app::devices::purge_all(&s.e.t.app, "SELECT kura_commit_purge()")
         .await
         .unwrap();
-    assert_eq!(purged, 1);
+    assert_eq!(purged, 2501);
+    let left: i64 = sqlx::query_scalar("SELECT count(*) FROM commit_record")
+        .fetch_one(&s.e.t.owner)
+        .await
+        .unwrap();
+    assert_eq!(left, 1);
 }
 
 impl S {

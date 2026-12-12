@@ -121,17 +121,22 @@ pub async fn require_device(
             .execute(&mut *tx)
             .await?
             .rows_affected();
+            // Before the tenant queries, which take a connection each: held
+            // here, as many returning devices as the pool is wide would wait
+            // for each other until they all time out.
+            tx.commit().await?;
             if touched > 0
                 && let Some(snapshot) = state.snapshot()
             {
                 let tenants = crate::authz::device_tenants(&state.db, &snapshot, p).await?;
+                let mut tx = db::begin_subject(&state.db, &p.sub).await?;
                 sqlx::query("SELECT kura_device_link($1, $2)")
                     .bind(device)
                     .bind(tenants)
                     .execute(&mut *tx)
                     .await?;
+                tx.commit().await?;
             }
-            tx.commit().await?;
             Ok(profile)
         }
     }

@@ -542,6 +542,33 @@ async fn console_writes_nothing(
             .await;
         assert_eq!(st, StatusCode::FORBIDDEN, "restore refused: {b}");
     }
+    // A note, and only a note, is restored from the console.
+    let note = Uuid::now_v7().to_string();
+    let mut base = Value::Null;
+    let mut revisions = vec![];
+    for text in ["before", "after"] {
+        let (blob, size) = s.e.blob_row(&s.v, text).await;
+        let mut op =
+            json!({ "op": "put", "entry": note, "path": "n.md", "blob": blob, "size": size });
+        if !base.is_null() {
+            op["base"] = base;
+        }
+        let (st, b) = s.commit(desk, None, json!([op])).await;
+        assert_eq!(st, StatusCode::OK, "{b}");
+        base = b["results"][0]["head"]["revision"].clone();
+        revisions.push(b["results"][0]["head"].clone());
+    }
+    let (st, b) =
+        s.e.call(
+            "POST",
+            &format!("/v1/vaults/{}/entries/{note}/restore", s.v),
+            &web.tok,
+            Some(&web.id),
+            Some(json!({ "revision": revisions[0]["revision"] })),
+        )
+        .await;
+    assert_eq!(st, StatusCode::OK, "{b}");
+    assert_eq!(b["head"]["blob"], revisions[0]["blob"]);
     let chunk = ChunkHash::of(b"x").to_string();
     let req = Request::put(format!("/v1/vaults/{}/chunks/{chunk}", s.v))
         .header("authorization", format!("Bearer {}", web.tok))

@@ -2850,7 +2850,7 @@
             }
           },
           "400": {
-            "description": "The revision is a deletion",
+            "description": "The revision holds no content: a deletion, or a folder",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2860,7 +2860,7 @@
             }
           },
           "403": {
-            "description": "Below editor; the console's device; or another profile's configuration (RFC 0008)",
+            "description": "Below editor; configuration from the console's device; or another profile's configuration (RFC 0008)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3629,6 +3629,13 @@
           },
           "name": {
             "type": "string"
+          },
+          "person": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The device's owner by name; absent for a key, and when their identity\nprovider gave none."
           }
         }
       },
@@ -5332,6 +5339,15 @@
           "managedBy": {
             "type": "string",
             "description": "`config` (read-only here) or `api`."
+          },
+          "maxFileSize": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "The tenant's `maxFileSize` in bytes: a client keeps larger files on\nits device. Absent: no limit.",
+            "minimum": 0
           },
           "name": {
             "type": "string"

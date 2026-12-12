@@ -68,8 +68,8 @@ export interface Rendered {
 export function renderNote(
   markdown: string,
   entries: readonly EntryState[],
+  find = resolver(entries),
 ): Rendered {
-  const find = resolver(entries);
   const images = new Map<string, EntryState>();
   const md = new MarkdownIt({ html: false, linkify: true });
   md.use(wikilinks);

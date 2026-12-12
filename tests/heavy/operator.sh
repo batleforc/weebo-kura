@@ -30,7 +30,7 @@ cleanup() {
 trap cleanup EXIT
 
 # ── The cluster, the images, cert-manager ────────────────────────────────────
-kind get clusters 2>/dev/null | grep -qx "$cluster" || kind create cluster --name "$cluster" --wait 180s
+grep -qx "$cluster" < <(kind get clusters 2>/dev/null) || kind create cluster --name "$cluster" --wait 180s
 for image in "$server_image" "$operator_image"; do
   rm -f "$work/image.tar"
   podman save -q "$image" -o "$work/image.tar"

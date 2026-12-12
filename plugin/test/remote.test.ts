@@ -67,12 +67,12 @@ describe("the API client", () => {
 
   it("parses vaults, tickets and the events URL", async () => {
     const vaults = [
-      { id: "v1", name: "notes", role: "editor", chunking: { min: 1, avg: 2, max: 3 }, configSync: ["plugins", 7] },
+      { id: "v1", name: "notes", role: "editor", chunking: { min: 1, avg: 2, max: 3 }, maxFileSize: 1024, configSync: ["plugins", 7] },
       { id: 5 },
       { id: "v2", name: "x", role: "viewer", chunking: { min: "a" } },
     ];
     expect(await api(() => Promise.resolve(json(200, vaults))).a.vaults()).toEqual([
-      { id: "v1", name: "notes", role: "editor", chunking: { min: 1, avg: 2, max: 3 }, configSync: ["plugins"], configShared: [], vaultPlugins: false },
+      { id: "v1", name: "notes", role: "editor", chunking: { min: 1, avg: 2, max: 3 }, maxFileSize: 1024, configSync: ["plugins"], configShared: [], vaultPlugins: false },
     ]);
     expect(await api(() => Promise.resolve(json(200, { x: 1 }))).a.vaults()).toEqual([]);
     expect(await api(() => Promise.resolve(json(200, { ticket: "abc" }))).a.ticket("v1")).toBe("abc");
@@ -151,7 +151,7 @@ describe("RFC 0010 in the API client", () => {
     expect(CLIENT).toBe(`kura-plugin/${typeof pkg === "object" && pkg !== null && "version" in pkg ? String(pkg.version) : ""}`);
     const { a } = api(() => Promise.resolve(json(200, [{ id: "v", name: "n", role: "manager", chunking: { min: 1, avg: 2, max: 3 }, configSync: ["plugins"], configShared: ["snippets", 3], vaultPlugins: true }], { "x-kura-server": "kura-server/0.4.0" })));
     expect(a.serverVersion).toBeNull();
-    expect(await a.vaults()).toEqual([{ id: "v", name: "n", role: "manager", chunking: { min: 1, avg: 2, max: 3 }, configSync: ["plugins"], configShared: ["snippets"], vaultPlugins: true }]);
+    expect(await a.vaults()).toEqual([{ id: "v", name: "n", role: "manager", chunking: { min: 1, avg: 2, max: 3 }, maxFileSize: null, configSync: ["plugins"], configShared: ["snippets"], vaultPlugins: true }]);
     expect(a.serverVersion).toBe("kura-server/0.4.0");
   });
 

@@ -105,7 +105,7 @@ Each run pushes local changes and pulls remote ones, then prints a line such as 
 
 If the vault shares Obsidian settings and the folder has an `.obsidian` folder, `sync` also syncs the shared categories of it, with the `desktop` profile. See [Obsidian plugin](/docs/guides/obsidian-plugin#configuration-sync).
 
-`kura` skips files larger than 2 GiB; the vault's own size limit on the server still applies.
+`kura` skips files larger than 2 GiB, or than the tenant's `maxFileSize` when it is smaller, and lists them as unsyncable. If that limit is raised later, the skipped files sync on the next run.
 
 ## Keep a folder in sync
 

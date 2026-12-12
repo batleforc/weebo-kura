@@ -93,6 +93,13 @@
     "invalid_request": "This address or request is not valid: check the link."
   },
   "reader": {
+    "byPerson": "{person} ({device})",
+    "dayAgo": "24 hours ago",
+    "sameDayAgo": "No change in the last 24 hours.",
+    "noDayAgo": "No version from 24 hours ago.",
+    "restore": "Restore this version",
+    "restored": "The version of {date} is the current one again. The one it replaced stays in the history.",
+    "actualSize": "Actual size",
     "breadcrumb": "Where you are",
     "search": "Search",
     "folders": "Shared folders",
@@ -119,7 +126,7 @@
     "cut": "This vault lists more than {n} entries: the folders show the first {n} only. Search finds the others.",
     "unavailable": "Kura is not answering (503). Retrying in 30 s…",
     "close": "Close",
-    "notShown": "not shown here",
+    "notShown": "This version cannot be shown here.",
     "find": "Find a note",
     "findHint": "Name or text…",
     "byName": "By name",

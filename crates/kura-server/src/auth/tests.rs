@@ -338,7 +338,9 @@ async fn keys_and_userinfo_come_through_oidc_discovery() {
     assert!(v.verify_access_token(&again).await.is_ok());
     assert!(KeySource::http("https://unreachable.invalid/").is_ok());
     let dead = Keys::new(KeySource::http("http://127.0.0.1:1/").unwrap(), None);
-    assert!(dead.get("k1").await.unwrap().is_none());
+    // No key was ever read: not a verdict on the token (503, not 401).
+    assert!(matches!(dead.get("k1").await, Err(AuthError::Provider(_))));
+    assert!(matches!(dead.get("k1").await, Err(AuthError::Provider(_))));
     assert!(dead.userinfo("t").await.is_err());
 }
 
@@ -417,7 +419,10 @@ async fn a_slow_fetch_does_not_hold_other_callers() {
         .expect("the fetch reached the provider");
     // Answered at once (nothing cached yet, a fetch under way), not after it.
     let other = tokio::time::timeout(std::time::Duration::from_secs(2), keys.get("k1")).await;
-    assert!(matches!(other, Ok(Ok(None))), "not held on the lock");
+    assert!(
+        matches!(other, Ok(Err(AuthError::Provider(_)))),
+        "not held on the lock, nor refused for good"
+    );
     assert!(!slow.is_finished());
     release.notify_one();
     assert!(slow.await.unwrap().unwrap().is_some());
