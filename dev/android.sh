@@ -52,7 +52,7 @@ case "${1:-}" in
     adb root >/dev/null; adb wait-for-device
     if ! adb shell test -f "/system/etc/security/cacerts/$name"; then
       # The first remount turns verity off and asks for a reboot.
-      if ! adb remount 2>&1 | grep -q "remounted"; then
+      if ! grep -q "remounted" < <(adb remount 2>&1); then
         adb reboot; wait_boot; adb root >/dev/null; adb wait-for-device; adb remount >/dev/null
       fi
       adb push "$ca" "/system/etc/security/cacerts/$name" >/dev/null

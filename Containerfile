@@ -81,7 +81,7 @@ RUN KURA_PLUGIN_REQUIRED=1 pnpm run build
 # ── Runtime image ─────────────────────────────────────────────────────────────
 # The process writes nothing to disk, so the chart runs it with a read-only root
 # filesystem and no writable directory is pre-created.
-FROM gcr.io/distroless/cc-debian13:nonroot@sha256:cb87acc574abe719b6e5c547384defa2f7b1f24af9605d3f618cf852495d8be2 AS runtime
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd AS runtime
 
 COPY --from=builder /build/target/release/kura-server /usr/local/bin/kura-server
 # The console, served under /app when `ui.enabled` (its default `ui.dir`).
