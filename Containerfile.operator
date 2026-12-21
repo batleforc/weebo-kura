@@ -2,7 +2,7 @@
 # server's Containerfile: same pinned bases, cargo-chef, distroless runtime.
 # Keep its FROM lines in step with Containerfile (updatecli moves all three).
 # ── Build stage ───────────────────────────────────────────────────────────────
-FROM docker.io/library/rust:1.100-slim-trixie@sha256:e9d95b74296f7126a83ae3d041aeaba1ff4c478f13abc5cc034fcf7c131c3d4a AS chef
+FROM docker.io/library/rust:1.100-slim-trixie@sha256:bdf548b9314415469f081d13981d641e7720fb716ca288af2006993cdf8fd819 AS chef
 
 RUN cargo install --locked cargo-chef@0.1.78
 
@@ -28,7 +28,7 @@ RUN cargo build --locked --release -p kura-operator
 
 # ── Runtime image ─────────────────────────────────────────────────────────────
 # Writes nothing to disk but the kit's /tmp (an emptyDir in the chart).
-FROM gcr.io/distroless/cc-debian13:nonroot@sha256:cb87acc574abe719b6e5c547384defa2f7b1f24af9605d3f618cf852495d8be2 AS runtime
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd AS runtime
 
 COPY --from=builder /build/target/release/kura-operator /usr/local/bin/kura-operator
 
