@@ -2,7 +2,7 @@
 cocogitto = "latest"
 node = "lts"
 # Exact pin (plan PR 1.1): the toolchain is only pinned here, no rust-toolchain.toml.
-rust = { version = "1.100.0", components = "rust-src,rustfmt,llvm-tools,clippy", profile = "default", targets = "wasm32-unknown-unknown" }
+rust = { version = "1.100.1", components = "rust-src,rustfmt,llvm-tools,clippy", profile = "default", targets = "wasm32-unknown-unknown" }
 task = "latest"
 gitleaks = "latest"
 jq = "latest"
@@ -13,7 +13,7 @@ rtk = "latest"
 uv = "latest"
 "pipx:desloppify[full]" = "latest"
 "pipx:graphifyy" = "latest"
-"github:batleforc/weebo-skillsagent" = "0.18.1"
+"github:batleforc/weebo-skillsagent" = "0.21.0"
 cargo-binstall = "latest"
 # task audit
 cargo-deny = "latest"
